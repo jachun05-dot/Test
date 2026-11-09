@@ -191,8 +191,10 @@ const divProblem = (n, d, q, r, rmode) => ({
 function longDivOne(rng, p) {
   const d = rng.int(...p.divisor);
   if (p.noRound && d % 10 === 0) return null;
-  const lo = 10 ** (p.digits - 1);
-  const hi = 10 ** p.digits - 1;
+  // digits may be a list ([2, 3, 4]) to mix dividend lengths on one sheet.
+  const digits = Array.isArray(p.digits) ? rng.pick(p.digits) : p.digits;
+  const lo = 10 ** (digits - 1);
+  const hi = 10 ** digits - 1;
   const r = p.rem === 'required' ? rng.int(1, d - 1) : p.rem === 'none' ? 0 : rng.int(0, d - 1);
   const qlo = Math.max(2, Math.ceil((lo - r) / d));
   const qhi = Math.floor((hi - r) / d);

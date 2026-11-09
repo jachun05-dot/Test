@@ -696,6 +696,20 @@ ws({
   ],
 });
 ws({
+  slug: 'division/divide-multi-digit-by-1-digit', cat: 'division', group: 'Long division', card: 'Multi-digit ÷ 1-digit',
+  title: 'Divide Multi-Digit Numbers by 1-Digit Numbers Worksheets', sheet: 'Divide Multi-Digit Numbers by 1-Digit Numbers', instr: 'Divide. Show your work and write any remainder.',
+  grades: [4], std: ['4.NBT.B.6'],
+  gen: 'div', params: { digits: [2, 3, 4], divisor: [2, 9], rem: 'any' }, ...LD, count: 9, counts: [6, 9],
+  layout: { longdiv: { cols: 3, rows: 3 } },
+  intro: 'The 4th grade standard asks students to find whole-number quotients and remainders with up to four-digit dividends and one-digit divisors. These sheets mix two-, three- and four-digit dividends on one page, with and without remainders, so students practise the full standard in one go.',
+  onSheet: 'Two-, three- and four-digit numbers divided by 2 to 9, mixed together. Some divide evenly and some leave a remainder.',
+  tips: [
+    'Before dividing, ask students to estimate how many digits the answer will have: 4,236 ÷ 7 will be a three-digit number because 7 does not go into 4.',
+    'Mixed lengths are the point: students have to decide where the first digit of the quotient goes on every problem.',
+    'Check each answer by multiplying the quotient by the divisor and adding the remainder.',
+  ],
+});
+ws({
   slug: 'division/long-division-2-digit-divisors', cat: 'division', group: 'Long division', card: '2-digit divisors',
   title: 'Long Division With 2-Digit Divisors Worksheets', sheet: 'Long Division With 2-Digit Divisors', instr: 'Divide. Show your work.',
   grades: [5], std: ['5.NBT.B.6'],
@@ -793,6 +807,32 @@ ws({
     ['Grade 4', 'Students learn that a mixed number such as 2 3/4 is the same as 11/4 while adding and subtracting mixed numbers with like denominators (4.NF.B.3). The grade 4 level keeps denominators at 6 or less.'],
     ['Grade 5', 'Rewriting mixed numbers as improper fractions is the usual first step for multiplying them, as in 2 1/3 × 3/4 (5.NF.B.6). The grade 5 level uses denominators up to 12.'],
     ['Grade 6', 'Dividing with mixed numbers, such as 3 1/2 ÷ 1 3/4, starts by converting both to improper fractions (6.NS.A.1). The grade 6 level uses denominators up to 20 and whole numbers up to 12.'],
+  ],
+});
+ws({
+  slug: 'fractions/mixed-numbers-to-improper-fractions-grade-4', cat: 'fractions', group: 'Fraction sense', card: 'Mixed to improper, grade 4',
+  title: 'Mixed Number to Improper Fraction Worksheets for Grade 4', sheet: 'Mixed Numbers to Improper Fractions (Grade 4)', instr: 'Write each mixed number as an improper fraction.',
+  grades: [4], std: ['4.NF.B.3'],
+  gen: 'fracToImproper', params: { level: 4 }, format: 'horizontal', count: 24, counts: [12, 16, 24],
+  intro: 'A gentle introduction to converting mixed numbers for 4th grade. Denominators stay at 6 or less and whole numbers at 5 or less, so students can draw the pieces if they need to: 2 3/4 is 2 wholes of 4 fourths each plus 3 more fourths, 11/4 in all.',
+  onSheet: 'Mixed numbers with denominators from 2 to 6 and whole numbers from 1 to 5, all in simplest form.',
+  tips: [
+    'Start with pictures: draw 2 3/4 as two full circles cut into fourths and three more fourths, then count all the fourths.',
+    'Say the shortcut in words: "wholes times the denominator, plus the numerator, over the same denominator."',
+    'In 4th grade this supports adding and subtracting mixed numbers with like denominators (4.NF.B.3), so pair it with that sheet.',
+  ],
+});
+ws({
+  slug: 'fractions/mixed-numbers-to-improper-fractions-grade-5', cat: 'fractions', group: 'Fraction sense', card: 'Mixed to improper, grade 5',
+  title: 'Mixed Number to Improper Fraction Worksheets for Grade 5', sheet: 'Mixed Numbers to Improper Fractions (Grade 5)', instr: 'Write each mixed number as an improper fraction.',
+  grades: [5], std: ['5.NF.B.6'],
+  gen: 'fracToImproper', params: { level: 5 }, format: 'horizontal', count: 24, counts: [12, 16, 24, 32],
+  intro: 'Fifth graders convert mixed numbers to improper fractions before multiplying them, as in 2 1/3 × 3/4. These sheets use denominators up to 12 and whole numbers up to 9, enough to make the mental multiplication real practice.',
+  onSheet: 'Mixed numbers with denominators from 2 to 12 and whole numbers from 1 to 9, all in simplest form.',
+  tips: [
+    'Ask students to estimate first: 7 5/8 must be a little less than 8, so the improper fraction must be a little less than 64/8.',
+    'Pair this sheet with multiplying fractions, where converting is the first step (5.NF.B.6).',
+    'Check each answer by dividing the numerator by the denominator to get the mixed number back.',
   ],
 });
 ws({

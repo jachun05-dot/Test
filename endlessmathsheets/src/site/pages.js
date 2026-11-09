@@ -238,7 +238,9 @@ function yearWords(years) {
 
 function metaDescription(ws) {
   const who = ws.years ? yearWords(ws.years) : gradeWords(ws.grades);
-  const base = `Free printable ${ws.title.toLowerCase()} for ${who}, with answer keys. ${ws.onSheet}`;
+  // Titles that already name the grade ("… for Grade 4") don't repeat it.
+  const named = /\b(grade|year) \d/i.test(ws.title);
+  const base = named ? `Free printable ${ws.title.toLowerCase()}, with answer keys. ${ws.onSheet}` : `Free printable ${ws.title.toLowerCase()} for ${who}, with answer keys. ${ws.onSheet}`;
   if (base.length <= 160) return base;
   const cut = base.slice(0, 157);
   return `${cut.slice(0, cut.lastIndexOf(' '))}…`;
@@ -364,7 +366,7 @@ ${adSlot(ctx, 'bottom')}
   ];
   const scripts = `${jsonScript('ws-config', cfg)}\n<script type="module" src="${L('/assets/js/app.js')}?v=${ctx.version}"></script>`;
   return page(ctx, {
-    title: titleWith(ws.title, `${levelText(ws)}, Free Printable`),
+    title: titleWith(ws.title, /\b(grade|year) \d/i.test(ws.title) ? 'Free Printable' : `${levelText(ws)}, Free Printable`),
     description: metaDescription(ws),
     path,
     main,
