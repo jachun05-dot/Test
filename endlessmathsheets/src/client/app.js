@@ -3,6 +3,7 @@
 import { makeWorksheet } from './engine/index.js';
 import { randomSeed, seedToCode, codeToSeed } from './engine/rng.js';
 import { PAPERS } from './engine/render.js';
+import { BACKGROUNDS } from './engine/backgrounds.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const FORMAT_CODES = { vertical: 'v', horizontal: 'h', longdiv: 'l', clock: 'c' };
@@ -82,6 +83,7 @@ function initMaker(root, cfg) {
     key: true,
     name: true,
     paper: cfg.paper || 'letter',
+    bg: '',
     params: {},
   };
 
@@ -98,6 +100,7 @@ function initMaker(root, cfg) {
   if (q.get('k') === '0') state.key = false;
   if (q.get('nm') === '0') state.name = false;
   if (q.get('p') === 'a4' || q.get('p') === 'letter') state.paper = q.get('p');
+  if (BACKGROUNDS[q.get('bg')]) state.bg = q.get('bg');
   for (const c of cfg.controls) {
     if (!q.has(c.id)) continue;
     const allowed = c.options.map(([v]) => String(v));
@@ -119,6 +122,7 @@ function initMaker(root, cfg) {
     form.elements.key.checked = state.key;
     form.elements.name.checked = state.name;
     form.elements.paper.value = state.paper;
+    if (form.elements.bg) form.elements.bg.value = state.bg;
     for (const c of cfg.controls) {
       const v = state.params[c.id] ?? cfg.params[c.id];
       if (c.type === 'chips') {
@@ -137,6 +141,7 @@ function initMaker(root, cfg) {
     state.key = form.elements.key.checked;
     state.name = form.elements.name.checked;
     state.paper = form.elements.paper.value;
+    state.bg = form.elements.bg && BACKGROUNDS[form.elements.bg.value] ? form.elements.bg.value : '';
     for (const c of cfg.controls) {
       if (c.type === 'chips') {
         const boxes = [...form.querySelectorAll(`input[name="${c.id}"]`)];
@@ -162,6 +167,7 @@ function initMaker(root, cfg) {
     if (!state.key) p.set('k', '0');
     if (!state.name) p.set('nm', '0');
     if (state.paper !== (cfg.paper || 'letter')) p.set('p', state.paper);
+    if (state.bg) p.set('bg', state.bg);
     for (const c of cfg.controls) {
       const v = state.params[c.id];
       if (v === undefined) continue;

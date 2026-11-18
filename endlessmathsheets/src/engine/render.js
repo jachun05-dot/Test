@@ -4,6 +4,7 @@
 import { N, O, X, B } from './tokens.js';
 import { MINUS, TIMES } from './numbers.js';
 import { THEMES, svgIcon } from './themes.js';
+import { BACKGROUNDS } from './backgrounds.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ESC[c]);
@@ -147,10 +148,26 @@ const FOOT = 4.2;
 const COL_GAP = 3;
 const ART = 10.2; // picture row on holiday sheets
 
+// Sheet padding in cqw. A background picture pushes everything inside its empty middle.
+export function sheetPads(o = {}) {
+  const ratio = (PAPERS[o.paper] || PAPERS.letter).ratio;
+  const bg = BACKGROUNDS[o.bg];
+  if (!bg) return { t: PAD_TOP, r: PAD_X, b: PAD_BOTTOM, l: PAD_X };
+  const i = bg.inset;
+  return {
+    t: r2(Math.max(PAD_TOP, (i.t * 100) / ratio + 1.2)),
+    r: r2(Math.max(PAD_X, i.r * 100 + 1.5)),
+    b: r2(Math.max(PAD_BOTTOM, (i.b * 100) / ratio + 0.8)),
+    l: r2(Math.max(PAD_X, i.l * 100 + 1.5)),
+  };
+}
+
 export function planLayout(problems, format, o = {}) {
   const ratio = (PAPERS[o.paper] || PAPERS.letter).ratio;
-  const gridW = 100 - 2 * PAD_X;
-  const gridH = 100 / ratio - PAD_TOP - PAD_BOTTOM - (o.showName === false ? 0 : HEAD_NAME) - HEAD_REST - FOOT - (o.theme ? ART : 0);
+  const pad = sheetPads(o);
+  const themed = o.theme && !BACKGROUNDS[o.bg];
+  const gridW = 100 - pad.l - pad.r;
+  const gridH = 100 / ratio - pad.t - pad.b - (o.showName === false ? 0 : HEAD_NAME) - HEAD_REST - FOOT - (themed ? ART : 0);
   const bw = o.bw ?? sheetBlankWidth(problems, format);
   const box = problems.reduce(
     (m, p) => {
@@ -302,10 +319,23 @@ function titleSize(title, key, themed) {
   return len > 52 ? ' sh-title-xs' : len > 40 ? ' sh-title-s' : '';
 }
 
+// On a sheet with a background the title row is narrower, so size the title to fit
+// beside the score box (or the answer-key badge): about 0.7em per character.
+// Titles too long for one line at a readable size wrap onto two lines.
+function narrowTitle(title, key, width) {
+  const room = width - (key ? 4 : 19);
+  const chars = title.length + (key ? 14 : 0);
+  const one = Math.min(4, room / (chars * 0.7));
+  if (one >= 2.8) return { cls: '', style: ` style="font-size:${r2(one)}cqw"` };
+  const two = Math.max(2, Math.min(2.7, (2 * room) / (chars * 0.74)));
+  return { cls: ' sh-title-2', style: ` style="font-size:${r2(two)}cqw"` };
+}
+
 // Renders every worksheet page followed by the matching answer-key pages.
 export function renderSheets(problems, o) {
   const bw = sheetBlankWidth(problems, o.format);
   const plan = planLayout(problems, o.format, { ...o, bw });
+  const pad = sheetPads(o);
   const pages = [];
   for (let i = 0; i < problems.length; i += plan.perPage) pages.push(problems.slice(i, i + plan.perPage));
   const total = pages.length;
@@ -327,13 +357,18 @@ export function renderSheets(problems, o) {
     const pageNote = total > 1 ? ` &middot; Page ${pi + 1} of ${total}` : '';
     // Holiday sheets get a frame, an icon by the title and a row of pictures in the footer.
     // Classes go on .sh-in so the <section class="sheet"> markup stays the same for every sheet.
-    const theme = THEMES[o.theme];
+    // A background picture replaces the holiday frame and pictures.
+    const bg = BACKGROUNDS[o.bg];
+    const theme = bg ? null : THEMES[o.theme];
     const inCls = `sh-in${theme ? ` th th-${o.theme}` : ''}${o.uk ? ' sh-uk' : ''}`;
+    const padStyle = bg ? ` style="padding:${pad.t}cqw ${pad.r}cqw ${pad.b}cqw ${pad.l}cqw"` : '';
+    const nt = bg ? narrowTitle(o.title, key, 100 - pad.l - pad.r) : null;
+    const bgImg = bg && !key ? `<img class="sh-bg" src="${bg.src}" alt="" decoding="async">` : '';
     const icon = theme ? `<span class="sh-ticon">${svgIcon(theme.icon)}</span>` : '';
     const art = theme ? `<div class="sh-art">${theme.strip.map((b) => svgIcon(b)).join('')}</div>` : '';
     return (
-      `<section class="sheet${key ? ' is-key' : ''}"><div class="${inCls}">` +
-      `<header class="sh-head">${fields}<div class="sh-titlebar"><h2 class="sh-title${titleSize(o.title, key, !!theme)}">${badge}${icon}${esc(o.title)}</h2>${score}</div>` +
+      `<section class="sheet${key ? ' is-key' : ''}">${bgImg}<div class="${inCls}"${padStyle}>` +
+      `<header class="sh-head">${fields}<div class="sh-titlebar"><h2 class="sh-title${nt ? nt.cls : titleSize(o.title, key, !!theme)}"${nt ? nt.style : ''}>${badge}${icon}${esc(o.title)}</h2>${score}</div>` +
       `<p class="sh-instr">${esc(o.instructions)}</p></header>` +
       `<div class="sh-grid sh-${o.format}" style="--cols:${plan.cols};--rows:${plan.rows};--fs:${plan.fs};--gy:${plan.rowGap}">${cells}</div>` +
       art +

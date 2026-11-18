@@ -26,6 +26,7 @@ export function makeWorksheet(cfg, state) {
     showName: state.name !== false,
     paper: state.paper || cfg.paper || 'letter',
     theme: cfg.theme,
+    bg: state.bg,
     uk: cfg.locale === 'uk',
     code: seedToCode(state.seed),
     site: cfg.site,

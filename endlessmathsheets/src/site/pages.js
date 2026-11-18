@@ -3,6 +3,7 @@ import { esc, toLine } from '../engine/render.js';
 import { makeWorksheet, formatsFor } from '../engine/index.js';
 import { hashString, seedToCode, makeRng } from '../engine/rng.js';
 import { GENERATORS } from '../engine/generators.js';
+import { BACKGROUNDS } from '../engine/backgrounds.js';
 import { CONTROLS, FORMAT_LABELS } from '../content/worksheets.js';
 import { GRADE_MORE, YEAR_MORE } from '../content/levels.js';
 import { workedExample } from './explain.js';
@@ -273,6 +274,9 @@ function optionsForm(ws, cfg, preview) {
   }
   for (const id of ws.controls) fields.push(controlField(CONTROLS[id], ws.params[CONTROLS[id].id]));
   fields.push(`<div class="field"><label for="o-paper">Paper</label><select id="o-paper" name="paper"><option value="letter"${ws.paper === 'a4' ? '' : ' selected'}>US Letter</option><option value="a4"${ws.paper === 'a4' ? ' selected' : ''}>A4</option></select></div>`);
+  fields.push(`<div class="field"><label for="o-bg">Background</label><select id="o-bg" name="bg"><option value="" selected>None (saves ink)</option>${Object.entries(BACKGROUNDS)
+    .map(([id, b]) => `<option value="${id}">${esc(b.label)}</option>`)
+    .join('')}</select></div>`);
   fields.push(`<div class="field checks"><label class="check"><input type="checkbox" name="key" id="o-key" checked><span>Print the answer key</span></label><label class="check"><input type="checkbox" name="name" id="o-name" checked><span>Name and date line</span></label></div>`);
   fields.push(`<div class="field code"><span>Sheet code <b id="sheet-code">${seedToCode(cfg.seed)}</b></span><button type="button" class="link-btn" id="btn-link">Copy link to this sheet</button><span class="status" id="status" role="status" aria-live="polite"></span></div>`);
   return `<form id="opts" class="opts-form" autocomplete="off">${fields.join('')}</form>`;
