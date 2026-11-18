@@ -26,12 +26,21 @@
 
 ## 다음 할 일
 
-1. (시안 완료, 총괄 확인 대기 11/18) 색인에서 빠진 페이지 개선. 새 글은 추가하지 않는다.
-   - `pages.js`의 `QUICK` 표에 페이지와 대표 학습지를 넣으면 맨 위에 생성기가 붙는다. 지금은 /division/, /4th-grade-math-worksheets/, /guides/long-division-steps/ 세 곳이다.
-   - `GUIDE_CHARTS` 표로 가이드에 차트를 넣는다. 다만 /pins/ 이미지는 deploy-direct가 올리지 않아 아직 실제 사이트에 없다. 배포 방식은 총괄이 결정한다.
-   - Gemini 분석(색인 탈락 원인): 스크래치 `gemini-index-answer.md`. 생성기 없는 페이지, 반복 문단, 가이드 날짜 일괄, 잘못된 가이드 링크가 원인으로 나왔다.
-   - 확인되면 허브 11, 학년 6, 가이드 16으로 넓히고, 반복 문단과 가이드 하단 블록을 줄인다.
-2. 코어 업데이트가 끝난 뒤(11/24 이후) 색인 수와 노출을 다시 측정한다.
+1. (11/18 배포 완료, 커밋 8aa7a2b) 색인에서 빠진 페이지 개선. 새 글은 추가하지 않았다.
+   - **생성기 36곳:** `pages.js`의 `QUICK` 표로 붙인다. 분류 허브 13, 학년 허브 6(K·1·4·5·6·7), 가이드 17. 각 칸에 그 페이지에 맞는 한 줄 설명이 있다. 공통 문구는 쓰지 않는다.
+   - **반복 문장 제거:**
+     - 학습지 144페이지: "How to use this worksheet maker" 단락, "Each sheet comes with an answer key…", 풀이 예시 도입문.
+     - 풀이 예시 제목은 "Worked example: 95 + 57"처럼 문제를 넣는다.
+     - 가이드 하단 6장 고정 블록은 "Related guides"(같은 주제 최대 3개)로 바꿨다.
+   - **가이드 링크 29곳:** `GUIDE_FOR` 표로 고치거나 새로 연결했다.
+   - **차트:** `GUIDE_CHARTS`로 가이드 5개에 넣었고, 그 5개만 `updated: 2026-11-18`이다. 날짜는 실제로 내용이 바뀐 가이드만 고친다(일괄 갱신 금지).
+   - **근거:** Gemini 분석은 스크래치의 `gemini-index-answer.md`에 있다.
+   - **아직 손대지 않은 것(Gemini 제안):**
+     - 영국·미국 쌍 페이지(hreflang)
+     - "N단 곱셈", "N으로 나누기"처럼 거의 같은 페이지들
+     - 허브 본문과 가이드 본문의 겹치는 문장
+     - 재측정 결과를 보고 결정한다.
+2. **11/24 이후**(코어 업데이트 종료 뒤) Search Console에서 색인 수(지금 132개, 미생성 67개)와 노출을 다시 측정한다.
 3. 애드센스 결과에 따라:
    - 승인되면 CSP를 enforce로 바꾸고(A+), GDPR 동의 메시지를 만든다.
    - 거절되면 1번이 반영된 뒤 재신청한다.
@@ -45,8 +54,13 @@ powershell -NoProfile -File C:\Users\kille\Documents\test-work\deploy.ps1
 ```
 
 - 내부적으로 `npm run build`와 `node scripts/deploy-direct.js`를 실행한다. 토큰은 DPAPI 파일에서 그 프로세스에만 읽는다.
-- `deploy-direct.js`는 바뀐 파일을 Worker 안(`src/generated-overlay.js`, 평소에는 비어 있음)에 넣어 보낸다. 예전 클라우드 환경의 프록시가 자산 업로드를 401로 막았기 때문이다. PC에서는 그 제약이 없으니 `npx wrangler deploy`도 가능할 수 있다(미확인).
-- 배포 전에 `npm test`(24개)를 돌린다. 배포 뒤에는 사이트 파일을 dist와 해시로 대조한다.
+- `deploy-direct.js`는 모드를 자동으로 고른다.
+  - **full** (HTTPS_PROXY가 없을 때, PC): 일반 `wrangler deploy`로 자산을 정상 업로드한다. 11/18 첫 실제 배포에서 224개 파일이 올라갔다.
+  - **overlay** (프록시가 있는 클라우드): 바뀐 파일을 Worker 안에 넣어 보낸다(`src/generated-overlay.js`, 평소에는 비어 있음).
+  - `--full`이나 `--overlay`로 강제할 수 있다. `--dry-run`은 그대로 wrangler에 전달된다.
+- 배포 전에 `npm test`(24개)를 돌린다.
+- 배포 뒤에는 사이트 파일을 dist와 sha256으로 대조한다(스크래치 `verify.mjs`). Cloudflare Web Analytics가 일부 HTML에 비콘 스크립트를 끼워 넣으므로, 그 태그를 빼고 비교한다.
+- Windows에서는 줄 끝이 LF로 고정돼 있다(`.gitattributes`). 이게 없으면 CSS 해시가 달라져 모든 페이지가 바뀐 것으로 잡힌다.
 
 ## 구조 메모
 
