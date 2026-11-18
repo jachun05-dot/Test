@@ -1,0 +1,7 @@
+# Keep LF on every OS so Windows and Linux builds produce identical files
+# (the CSS hash in every page depends on the exact bytes).
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.webp binary
+*.woff2 binary
