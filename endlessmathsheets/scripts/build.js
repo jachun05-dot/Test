@@ -68,7 +68,9 @@ async function main() {
   await copyDir(join(ROOT, 'src/static'), OUT);
   if (preview) await rm(join(OUT, 'fonts'), { recursive: true, force: true });
 
-  const updated = new Date().toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10);
+  // The privacy policy and terms show this date. Change it only when their text changes.
+  const updated = '2026-11-09';
   const year = new Date().getFullYear();
   // hreflang: each UK page and its US twin point at each other.
   const alternates = {};
@@ -110,8 +112,25 @@ async function main() {
   }
 
   if (!preview) {
+    // lastmod moves only when a page's content changes. lastmod.json (committed) keeps a
+    // hash of each page; the CSS/JS version query is left out, so a style change alone
+    // does not count as new content.
+    const manifestFile = join(ROOT, 'lastmod.json');
+    let manifest = {};
+    try {
+      manifest = JSON.parse(await readFile(manifestFile, 'utf8'));
+    } catch {
+      /* first build */
+    }
+    const next = {};
+    for (const p of pages) {
+      const html = await readFile(join(OUT, p === '/' ? 'index.html' : `${p.slice(1)}index.html`), 'utf8');
+      const h = createHash('sha256').update(html.replace(/\?v=[0-9a-f]+/g, '')).digest('hex').slice(0, 16);
+      next[p] = manifest[p] && manifest[p].h === h ? manifest[p] : { h, d: today };
+    }
+    await writeFile(manifestFile, `${JSON.stringify(next, null, 0).replace(/\},"/g, '},\n"')}\n`);
     const urls = pages
-      .map((p) => `<url><loc>${site.url}${p}</loc><lastmod>${updated}</lastmod></url>`)
+      .map((p) => `<url><loc>${site.url}${p}</loc><lastmod>${next[p].d}</lastmod></url>`)
       .join('\n');
     await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
     await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);

@@ -40,6 +40,18 @@
      - "N단 곱셈", "N으로 나누기"처럼 거의 같은 페이지들
      - 허브 본문과 가이드 본문의 겹치는 문장
      - 재측정 결과를 보고 결정한다.
+   - **색인 요청 우선순위 10개(사용자가 Search Console의 URL 검사 → 색인 생성 요청으로 한다):**
+     1. https://endlessmathsheets.com/division/
+     2. https://endlessmathsheets.com/addition/
+     3. https://endlessmathsheets.com/fractions/
+     4. https://endlessmathsheets.com/subtraction/
+     5. https://endlessmathsheets.com/4th-grade-math-worksheets/
+     6. https://endlessmathsheets.com/5th-grade-math-worksheets/
+     7. https://endlessmathsheets.com/guides/long-division-steps/
+     8. https://endlessmathsheets.com/guides/addition-with-regrouping/
+     9. https://endlessmathsheets.com/guides/equivalent-fractions/
+     10. https://endlessmathsheets.com/telling-time/
+   - **sitemap lastmod:** `lastmod.json`에 페이지별 해시와 날짜를 두고, 내용이 바뀐 페이지만 빌드 날짜로 바뀐다. CSS 버전 문자열은 비교에서 뺀다. 11/18 기준으로 191개는 2026-11-18, 바뀌지 않은 12개는 2026-11-09다. 개인정보처리방침과 약관의 "Last updated"는 `build.js`의 고정값(2026-11-09)이고, 그 글을 고칠 때만 바꾼다.
 2. **11/24 이후**(코어 업데이트 종료 뒤) Search Console에서 색인 수(지금 132개, 미생성 67개)와 노출을 다시 측정한다.
 3. 애드센스 결과에 따라:
    - 승인되면 CSP를 enforce로 바꾸고(A+), GDPR 동의 메시지를 만든다.
