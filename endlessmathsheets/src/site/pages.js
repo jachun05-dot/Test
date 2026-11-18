@@ -274,8 +274,11 @@ function optionsForm(ws, cfg, preview) {
   }
   for (const id of ws.controls) fields.push(controlField(CONTROLS[id], ws.params[CONTROLS[id].id]));
   fields.push(`<div class="field"><label for="o-paper">Paper</label><select id="o-paper" name="paper"><option value="letter"${ws.paper === 'a4' ? '' : ' selected'}>US Letter</option><option value="a4"${ws.paper === 'a4' ? ' selected' : ''}>A4</option></select></div>`);
-  fields.push(`<div class="field"><label for="o-bg">Background</label><select id="o-bg" name="bg"><option value="" selected>None (saves ink)</option>${Object.entries(BACKGROUNDS)
-    .map(([id, b]) => `<option value="${id}">${esc(b.label)}</option>`)
+  fields.push(`<div class="field"><label for="o-bg">Background</label><select id="o-bg" name="bg"><option value="" selected>None (saves ink)</option>${[...new Set(Object.values(BACKGROUNDS).map((b) => b.season))]
+    .map((season) => `<optgroup label="${esc(season)}">${Object.entries(BACKGROUNDS)
+      .filter(([, b]) => b.season === season)
+      .map(([id, b]) => `<option value="${id}">${esc(b.label)}</option>`)
+      .join('')}</optgroup>`)
     .join('')}</select></div>`);
   fields.push(`<div class="field checks"><label class="check"><input type="checkbox" name="key" id="o-key" checked><span>Print the answer key</span></label><label class="check"><input type="checkbox" name="name" id="o-name" checked><span>Name and date line</span></label></div>`);
   fields.push(`<div class="field code"><span>Sheet code <b id="sheet-code">${seedToCode(cfg.seed)}</b></span><button type="button" class="link-btn" id="btn-link">Copy link to this sheet</button><span class="status" id="status" role="status" aria-live="polite"></span></div>`);

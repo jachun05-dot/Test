@@ -19,6 +19,12 @@ export const BG_PINS = [
   { slug: 'addition/2-digit-with-regrouping', bg: 'christmas-watercolor', file: 'bg-christmas-addition-regrouping.jpg', color: '#1d6b4a', title: 'Christmas Addition With Regrouping', sub: 'Festive 2-digit addition sheets, ready to print', sticker: 'Answer<br>key<br>included' },
   { slug: 'telling-time/5-minutes', bg: 'christmas-lights', file: 'bg-christmas-telling-time.jpg', color: '#6a2fd0', title: 'Christmas Telling Time Worksheets', sub: 'Read the clock to 5 minutes', sticker: 'Answer<br>key<br>included' },
   { slug: 'christmas-math-worksheets/addition', bg: 'christmas-coloring', file: 'bg-christmas-addition-coloring.jpg', color: '#1f4fbf', title: 'Christmas Addition Coloring Worksheets', sub: 'Sums within 20, with a border to color', sticker: 'Color<br>the<br>border!' },
+  { slug: 'multiplication/facts-0-12', bg: 'winter-coloring', file: 'bg-winter-multiplication-coloring.jpg', color: '#2b5ea7', title: 'Winter Multiplication Coloring Worksheets', sub: 'Times tables 0–12 with a snowman border to color', sticker: 'Color<br>the<br>border!' },
+  { slug: 'subtraction/2-digit-with-regrouping', bg: 'winter-watercolor', file: 'bg-winter-subtraction.jpg', color: '#5b63b7', title: 'Winter Subtraction With Regrouping', sub: 'Snowflake 2-digit subtraction sheets for January', sticker: 'Answer<br>key<br>included' },
+  { slug: 'addition/within-20', bg: 'valentine-coloring', file: 'bg-valentine-addition-coloring.jpg', color: '#c2417a', title: "Valentine's Day Addition Coloring Worksheets", sub: 'Facts within 20 with a heart border to color', sticker: 'Color<br>the<br>border!' },
+  { slug: 'division/facts', bg: 'valentine-hearts', file: 'bg-valentine-division.jpg', color: '#b4232c', title: "Valentine's Day Division Worksheets", sub: 'Division facts with a heart garland', sticker: 'Answer<br>key<br>included' },
+  { slug: 'addition/100-facts-timed-test', bg: '100th-day-coloring', file: 'bg-100th-day-addition.jpg', color: '#d98a0b', title: '100th Day of School: 100 Addition Facts', sub: '100 problems for the 100th day, with a border to color', sticker: 'Color<br>the<br>border!' },
+  { slug: 'multiplication/100-facts-timed-test', bg: '100th-day-balloons', file: 'bg-100th-day-multiplication.jpg', color: '#127c8c', title: '100th Day of School: 100 Multiplication Facts', sub: 'A 100-problem timed test with balloons and bunting', sticker: 'Answer<br>key<br>included' },
 ];
 
 function pinHtml(pin) {
@@ -68,7 +74,8 @@ async function main() {
   await new Promise((r) => server.listen(0, r));
   const pw = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
   const chromium = pw.chromium || pw.default.chromium;
-  const browser = await chromium.launch();
+  // CHROME_PATH: use an installed Chrome instead of Playwright's own browser.
+  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
   const page = await browser.newPage({ viewport: { width: 1000, height: 1500 } });
   await mkdir(OUT, { recursive: true });
   for (let i = 0; i < BG_PINS.length; i++) {
