@@ -237,6 +237,16 @@ function initMaker(root, cfg) {
 
   syncForm();
   if (hadQuery) render();
+
+  // On a hub or guide, CSS shows phones only the top of the sheet (no layout shift);
+  // this button opens the rest. Printing always prints the whole sheet.
+  const more = $('.peek-btn', root);
+  if (more) {
+    more.addEventListener('click', () => {
+      $('.stage', root).classList.add('is-open');
+      more.remove();
+    });
+  }
 }
 
 function initDemo(box, cfg) {

@@ -152,6 +152,25 @@ p { margin: 0; }
 /* ---------- worksheet page ---------- */
 .ws-head { padding: 14px 0 22px; max-width: 72ch; }
 .ws-head .lede { margin-top: 10px; color: var(--muted); font-size: 1.08rem; }
+/* a maker placed on a hub or guide page */
+.quick { margin: 8px 0 36px; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.quick-head { margin-bottom: 14px; max-width: 760px; }
+.quick-head h2 { font-size: 1.35rem; margin: 0; }
+.quick-head p { margin: 6px 0 0; color: var(--muted); }
+.quick-more { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; font-size: 0.95rem; }
+.quick-more span { color: var(--muted); }
+.quick-more ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.quick-more a { display: inline-block; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); text-decoration: none; }
+.quick-more a:hover { border-color: var(--accent); }
+.peek-btn { display: none; }
+@media (max-width: 899px) {
+  .quick .stage:not(.is-open) { max-height: 320px; overflow: hidden; position: relative; }
+  .quick .stage:not(.is-open)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 96px; background: linear-gradient(transparent, var(--surface)); pointer-events: none; }
+  .peek-btn { display: inline-flex; justify-self: center; margin-top: -4px; }
+}
+.guide-chart { margin: 0 0 24px; max-width: 420px; }
+.guide-chart img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); display: block; }
+.guide-chart figcaption { font-size: 0.92rem; color: var(--muted); margin-top: 8px; }
 .gen-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
 .gen-bar .seg { margin-left: auto; }
 .preview-note { font-size: 0.9rem; color: var(--muted); }
@@ -415,10 +434,13 @@ p { margin: 0; }
 /* ---------- print ---------- */
 @media print {
   html, body { background: #fff !important; }
-  .has-maker > *:not(main), .has-maker main > *:not(.gen), .gen > *:not(.gen-body), .gen-body > *:not(.stage),
+  .has-maker > *:not(main), .has-maker main > *:not(.gen):not(.quick), .quick > *:not(.gen), .gen > *:not(.gen-body), .gen-body > *:not(.stage),
   .adsbygoogle, .google-auto-placed, .has-maker ins { display: none !important; }
   main { padding: 0 !important; margin: 0 !important; max-width: none !important; }
   .gen-body { display: block !important; }
+  .quick { padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important; }
+  .quick .stage { max-height: none !important; overflow: visible !important; }
+  .quick .stage::after { display: none !important; }
   .stage { padding: 0 !important; background: none !important; border-radius: 0 !important; }
   .sheets { display: block !important; max-width: none !important; gap: 0 !important; }
   .sheets .sheet { display: block !important; box-shadow: none !important; border-radius: 0 !important; width: 100% !important; margin: 0 !important; break-inside: avoid; }

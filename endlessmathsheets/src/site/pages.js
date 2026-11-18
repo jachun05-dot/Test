@@ -282,13 +282,81 @@ function optionsForm(ws, cfg, preview) {
   return `<form id="opts" class="opts-form" autocomplete="off">${fields.join('')}</form>`;
 }
 
+// The worksheet maker: buttons, options and the live sheet. One per page.
+// `seedFor` lets a hub or guide show a different starting sheet from the worksheet page.
+function makerSection(ctx, ws, seedFor = '') {
+  const L = ctx.link;
+  const cfg = worksheetConfig(ws, ctx.site);
+  if (seedFor) cfg.seed = hashString(`${ws.slug}@${seedFor}`) % 2147483647;
+  const paper = ws.paper || 'letter';
+  const { html } = makeWorksheet(cfg, { seed: cfg.seed, count: ws.count, format: ws.format, params: {}, paper });
+  const printBtn = ctx.preview
+    ? '<span class="preview-note">Printing works on the live site</span>'
+    : '<button type="button" class="btn btn-primary" id="btn-print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>Print</button>';
+  const section = `<section class="gen" id="maker" aria-label="Worksheet maker">
+<div class="gen-bar">
+<button type="button" class="btn" id="btn-new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>New worksheet</button>
+${printBtn}
+<div class="seg" role="group" aria-label="Show on screen"><button type="button" data-view="sheet" aria-pressed="true">Worksheet</button><button type="button" data-view="key" aria-pressed="false">Answer key</button></div>
+</div>
+<div class="gen-body">
+<details class="opts" open><summary>Customize</summary>${optionsForm(ws, cfg, ctx.preview)}</details>
+<script>if(matchMedia('(max-width: 899px)').matches)document.currentScript.previousElementSibling.open=false</script>
+<div class="stage"><div class="sheets" id="sheets" data-view="sheet" data-paper="${paper}" data-print-key="1">${html}</div></div>
+${seedFor ? '<button type="button" class="btn peek-btn">Show the whole sheet</button>\n' : ''}</div>
+</section>`;
+  const scripts = `${jsonScript('ws-config', cfg)}\n<script type="module" src="${L('/assets/js/app.js')}?v=${ctx.version}"></script>`;
+  return { section, scripts, cfg, paper };
+}
+
+// A maker placed on a hub or guide, with links to the other worksheets on the topic.
+function quickMaker(ctx, ws, { heading, note, others = [], pagePath }) {
+  const m = makerSection(ctx, ws, pagePath);
+  let chips = others.filter((w) => w && w !== ws);
+  // Across several topics (a grade page), take one sheet per topic and name the topic.
+  const mixed = new Set(chips.map((w) => w.cat)).size > 1;
+  if (mixed) chips = ctx.categories.map((c) => chips.find((w) => w.cat === c.slug)).filter(Boolean);
+  chips = chips.slice(0, 8);
+  const label = (w) => (mixed ? `${ctx.catBySlug[w.cat].name}: ${w.card}` : w.card);
+  const html = `<section class="quick" aria-labelledby="quick-h">
+<div class="quick-head"><h2 id="quick-h">${esc(heading)}</h2><p>${note} <a href="${ctx.link(`/${ws.slug}/`)}">Open the full ${esc(ws.card.toLowerCase())} page</a> for teaching notes and a worked example.</p></div>
+${m.section}
+${chips.length ? `<nav class="quick-more" aria-label="Other worksheet makers"><span>Make a different sheet:</span><ul>${chips.map((w) => `<li><a href="${ctx.link(`/${w.slug}/`)}">${esc(label(w))}</a></li>`).join('')}</ul></nav>` : ''}
+</section>`;
+  return { html, scripts: m.scripts, paper: m.paper };
+}
+
+// Which hubs and guides carry a maker, and which worksheet it starts on.
+// Draft: three pages first; widen once the layout is approved.
+const QUICK = {
+  '/division/': { ws: 'division/long-division-3-digit-by-1-digit', heading: 'Make a division worksheet now' },
+  '/4th-grade-math-worksheets/': { ws: 'multiplication/2-digit-by-2-digit', heading: 'Make a 4th grade worksheet now' },
+  '/guides/long-division-steps/': { ws: 'division/long-division-3-digit-by-1-digit', heading: 'Practice long division now' },
+};
+const QUICK_NOTE = 'Choose the options, press <b>New worksheet</b> for a fresh set of problems, then print. The answer key prints on its own page.';
+
+// Reference charts drawn by scripts/chart-pins.js, shown at the top of the matching guide.
+const GUIDE_CHARTS = {
+  'long-division-steps': { src: '/pins/chart-long-division-steps.jpg', alt: 'Long division steps chart: divide, multiply, subtract, bring down, with 744 divided by 6 worked out', caption: 'A one-page reminder of the four steps, with 744 ÷ 6 worked out. Print it for a math notebook or the classroom wall.' },
+};
+
+function quickFor(ctx, path, others) {
+  const q = QUICK[path];
+  const ws = q && ctx.worksheets.find((w) => w.slug === q.ws);
+  return ws ? quickMaker(ctx, ws, { heading: q.heading, note: QUICK_NOTE, others, pagePath: path }) : null;
+}
+
+function guideChart(ctx, g) {
+  const c = GUIDE_CHARTS[g.slug];
+  if (!c) return '';
+  return `<figure class="guide-chart"><a href="${ctx.link(c.src)}"><img src="${ctx.link(c.src)}" alt="${esc(c.alt)}" width="1000" height="1500" loading="lazy" decoding="async"></a><figcaption>${esc(c.caption)}</figcaption></figure>`;
+}
+
 export function worksheetPage(ctx, ws) {
   const L = ctx.link;
   const cat = ctx.catBySlug[ws.cat];
-  const cfg = worksheetConfig(ws, ctx.site);
   const path = `/${ws.slug}/`;
-  const paper = ws.paper || 'letter';
-  const { html } = makeWorksheet(cfg, { seed: cfg.seed, count: ws.count, format: ws.format, params: {}, paper });
+  const { section: makerHtml, scripts, cfg, paper } = makerSection(ctx, ws);
   const uk = ws.locale === 'uk';
   const catLower = cat.lower || cat.name.toLowerCase();
   const chips = uk
@@ -303,9 +371,6 @@ export function worksheetPage(ctx, ws) {
   const siblings = ctx.worksheets.filter((w) => w.cat === ws.cat);
   const near = [siblings[idx - 1], siblings[idx + 1]].filter(Boolean);
   const relatedList = [...near, ...related.filter((w) => !near.includes(w))].slice(0, 8);
-  const printBtn = ctx.preview
-    ? '<span class="preview-note">Printing works on the live site</span>'
-    : '<button type="button" class="btn btn-primary" id="btn-print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>Print</button>';
   const main = `<main id="main" class="wrap ws-page">
 ${crumbs(ctx, crumbItems)}
 <header class="ws-head">
@@ -314,18 +379,7 @@ ${crumbs(ctx, crumbItems)}
 <ul class="chips-static">${chips.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
 </header>
 ${adSlot(ctx, 'top')}
-<section class="gen" id="maker" aria-label="Worksheet maker">
-<div class="gen-bar">
-<button type="button" class="btn" id="btn-new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>New worksheet</button>
-${printBtn}
-<div class="seg" role="group" aria-label="Show on screen"><button type="button" data-view="sheet" aria-pressed="true">Worksheet</button><button type="button" data-view="key" aria-pressed="false">Answer key</button></div>
-</div>
-<div class="gen-body">
-<details class="opts" open><summary>Customize</summary>${optionsForm(ws, cfg, ctx.preview)}</details>
-<script>if(matchMedia('(max-width: 899px)').matches)document.currentScript.previousElementSibling.open=false</script>
-<div class="stage"><div class="sheets" id="sheets" data-view="sheet" data-paper="${paper}" data-print-key="1">${html}</div></div>
-</div>
-</section>
+${makerHtml}
 <div class="ws-below">
 <article class="prose">
 <h2>What's on this worksheet</h2>
@@ -368,7 +422,6 @@ ${adSlot(ctx, 'bottom')}
         : {}),
     },
   ];
-  const scripts = `${jsonScript('ws-config', cfg)}\n<script type="module" src="${L('/assets/js/app.js')}?v=${ctx.version}"></script>`;
   return page(ctx, {
     title: titleWith(ws.title, /\b(grade|year) \d/i.test(ws.title) ? 'Free Printable' : `${levelText(ws)}, Free Printable`),
     description: metaDescription(ws),
@@ -397,9 +450,11 @@ export function categoryPage(ctx, cat) {
       return `<section class="ws-group">${heading}<ul class="cards">${items.map((w) => card(ctx, w)).join('')}</ul></section>`;
     })
     .join('');
+  const quick = quickFor(ctx, path, list);
   const main = `<main id="main" class="wrap hub">
 ${crumbs(ctx, crumbItems)}
 <header class="hub-head"><h1>${esc(cat.title)}</h1><p class="lede">${esc(cat.lede)}</p><p class="count">${list.length} worksheet makers · answer keys included · no sign-up</p></header>
+${quick ? quick.html : ''}
 ${groups}
 ${cat.slug === 'maths' ? yearStrip(ctx, 'Worksheets by year') : ''}
 ${adSlot(ctx, 'bottom')}
@@ -426,6 +481,7 @@ ${adSlot(ctx, 'bottom')}
     main,
     jsonld,
     lang: cat.slug === 'maths' ? 'en-GB' : 'en',
+    ...(quick ? { scripts: quick.scripts, bodyClass: 'has-maker', paper: quick.paper } : {}),
   });
 }
 
@@ -493,9 +549,11 @@ export function gradePage(ctx, grade) {
     .filter((g) => g.key !== grade.key)
     .map((g) => `<li><a href="${ctx.link(`/${g.slug}/`)}">${esc(g.name)}</a></li>`)
     .join('');
+  const quick = quickFor(ctx, path, list);
   const main = `<main id="main" class="wrap hub">
 ${crumbs(ctx, crumbItems)}
 <header class="hub-head"><h1>${esc(grade.title)}</h1><p class="lede">${esc(grade.intro)}</p><p class="count">${list.length} worksheet makers for ${esc(grade.name.toLowerCase())}</p></header>
+${quick ? quick.html : ''}
 ${byCat}
 ${adSlot(ctx, 'bottom')}
 ${levelMore(ctx, GRADE_MORE[grade.key], false)}
@@ -507,6 +565,7 @@ ${levelMore(ctx, GRADE_MORE[grade.key], false)}
     path,
     main,
     jsonld: [breadcrumbLd(ctx, crumbItems)],
+    ...(quick ? { scripts: quick.scripts, bodyClass: 'has-maker', paper: quick.paper } : {}),
   });
 }
 
@@ -662,13 +721,15 @@ export function guidePage(ctx, g) {
   const practice = g.worksheets.map((sl) => ctx.worksheets.find((w) => w.slug === sl)).filter(Boolean);
   const others = [...ctx.guides.filter((x) => x !== g && !!x.uk === !!g.uk), ...ctx.guides.filter((x) => x !== g && !!x.uk !== !!g.uk)].slice(0, 6);
   const crumbItems = [['/', 'Home'], ['/guides/', 'Guides'], [path, g.short]];
+  const quick = quickFor(ctx, path, practice);
   const main = `<main id="main" class="wrap guide">
 ${crumbs(ctx, crumbItems)}
 <header class="guide-head"><h1>${esc(g.title)}</h1><p class="lede">${esc(g.summary)}</p>
 <p class="guide-meta">${esc(g.level)} · ${minutes} min read · Updated ${longDate(g.updated)}</p></header>
+${quick ? quick.html : ''}
 <div class="guide-body">
 <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol>${toc}</ol></nav>
-<article class="prose guide-text">${body}</article>
+<article class="prose guide-text">${guideChart(ctx, g)}${body}</article>
 </div>
 ${adSlot(ctx, 'bottom')}
 <section class="related" aria-labelledby="prac-h"><h2 id="prac-h">${g.uk ? 'Practise' : 'Practice'} with these worksheets</h2><ul class="cards">${practice.map((w) => card(ctx, w)).join('')}</ul></section>
@@ -690,7 +751,16 @@ ${adSlot(ctx, 'bottom')}
       image: `${ctx.site.url}/og.png`,
     },
   ];
-  return page(ctx, { title: g.metaTitle || g.title, description: g.description, path, main, jsonld, lang: g.uk ? 'en-GB' : 'en', paper: g.uk ? 'a4' : 'letter' });
+  return page(ctx, {
+    title: g.metaTitle || g.title,
+    description: g.description,
+    path,
+    main,
+    jsonld,
+    lang: g.uk ? 'en-GB' : 'en',
+    paper: quick ? quick.paper : g.uk ? 'a4' : 'letter',
+    ...(quick ? { scripts: quick.scripts, bodyClass: 'has-maker' } : {}),
+  });
 }
 
 export function guidesHubPage(ctx) {
