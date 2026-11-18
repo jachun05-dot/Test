@@ -72,7 +72,7 @@ async function main() {
     // On Windows npx is a .cmd script, which Node only starts through a shell.
     const win = process.platform === 'win32';
     const args = ['--yes', 'wrangler@4', 'deploy', '--assets', LIVE, ...process.argv.slice(2)];
-    if (win) execSync(['npx', ...args].map((a) => `"${a}"`).join(' '), { stdio: 'inherit', cwd: ROOT });
+    if (win) execSync(`npx ${args.map((a) => `"${a}"`).join(' ')}`, { stdio: 'inherit', cwd: ROOT });
     else execFileSync('npx', args, { stdio: 'inherit', cwd: ROOT });
   } finally {
     await writeFile(OVERLAY, original);
