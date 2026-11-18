@@ -319,31 +319,72 @@ function quickMaker(ctx, ws, { heading, note, others = [], pagePath }) {
   chips = chips.slice(0, 8);
   const label = (w) => (mixed ? `${ctx.catBySlug[w.cat].name}: ${w.card}` : w.card);
   const html = `<section class="quick" aria-labelledby="quick-h">
-<div class="quick-head"><h2 id="quick-h">${esc(heading)}</h2><p>${note} <a href="${ctx.link(`/${ws.slug}/`)}">Open the full ${esc(ws.card.toLowerCase())} page</a> for teaching notes and a worked example.</p></div>
+<div class="quick-head"><h2 id="quick-h">${esc(heading)}</h2><p>${note} <a href="${ctx.link(`/${ws.slug}/`)}">${esc(ws.title)}</a></p></div>
 ${m.section}
 ${chips.length ? `<nav class="quick-more" aria-label="Other worksheet makers"><span>Make a different sheet:</span><ul>${chips.map((w) => `<li><a href="${ctx.link(`/${w.slug}/`)}">${esc(label(w))}</a></li>`).join('')}</ul></nav>` : ''}
 </section>`;
   return { html, scripts: m.scripts, paper: m.paper };
 }
 
-// Which hubs and guides carry a maker, and which worksheet it starts on.
-// Draft: three pages first; widen once the layout is approved.
+// Which hubs and guides carry a maker, which worksheet it starts on, and one line
+// (written per page, trusted HTML) on what the sheet practises and who it suits.
 const QUICK = {
-  '/division/': { ws: 'division/long-division-3-digit-by-1-digit', heading: 'Make a division worksheet now' },
-  '/4th-grade-math-worksheets/': { ws: 'multiplication/2-digit-by-2-digit', heading: 'Make a 4th grade worksheet now' },
-  '/guides/long-division-steps/': { ws: 'division/long-division-3-digit-by-1-digit', heading: 'Practice long division now' },
+  // topic hubs
+  '/addition/': { ws: 'addition/2-digit-with-regrouping', heading: 'Print a 2-digit addition sheet', note: 'Twenty-five stacked sums that each need at least one regroup, the step most 2nd graders practise all spring.' },
+  '/subtraction/': { ws: 'subtraction/3-digit-with-regrouping', heading: 'Print a 3-digit subtraction sheet', note: 'Borrowing once or twice per problem, for late 2nd grade and 3rd grade.' },
+  '/division/': { ws: 'division/long-division-3-digit-by-1-digit', heading: 'Print a long division sheet', note: 'Three-digit numbers divided by one digit, all dividing evenly so students can check by multiplying. A 4th grade staple.' },
+  '/fractions/': { ws: 'fractions/equivalent-fractions', heading: 'Print an equivalent fractions sheet', note: 'Find the missing numerator or denominator, the idea every later fraction skill depends on (grades 3 and 4).' },
+  '/decimals/': { ws: 'decimals/adding-and-subtracting-decimals', heading: 'Print a decimals sheet', note: 'Addition and subtraction mixed on one page, with tenths and hundredths of different lengths so the decimal points must be lined up.' },
+  '/integers/': { ws: 'integers/adding-integers', heading: 'Print an integers sheet', note: 'Adding positive and negative numbers from −20 to 20, the first integer skill in 7th grade.' },
+  '/rounding/': { ws: 'rounding/nearest-100', heading: 'Print a rounding sheet', note: 'Three- and four-digit numbers to round to the nearest hundred, none of them already a multiple of 100.' },
+  '/telling-time/': { ws: 'telling-time/5-minutes', heading: 'Print a clock sheet', note: 'Twelve analog clocks to read to the nearest five minutes. Switch the task to drawing the hands, or to hours, half hours or single minutes.' },
+  '/comparing-numbers/': { ws: 'comparing-numbers/3-digit', heading: 'Print a comparing numbers sheet', note: 'Write &lt;, &gt; or = between three-digit numbers, many of them close together, for 2nd grade place value.' },
+  '/mixed-operations/': { ws: 'mixed-operations/all-four-operations', heading: 'Print a mixed review sheet', note: 'All four operations on one page, so students have to read each sign. Good for a 3rd or 4th grade warm-up.' },
+  '/maths/': { ws: 'maths/column-addition-3-digit', heading: 'Print a column addition sheet (A4)', note: 'Year 3 column addition with exchanging, in UK wording on A4 paper.' },
+  '/christmas-math-worksheets/': { ws: 'christmas-math-worksheets/multiplication', heading: 'Print a Christmas multiplication sheet', note: 'Pick the times tables, and add a border to color from the Background menu.' },
+  '/thanksgiving-math-worksheets/': { ws: 'thanksgiving-math-worksheets/addition', heading: 'Print a Thanksgiving addition sheet', note: 'Sums within 20 with turkey and pumpkin pictures to color, for 1st and 2nd grade.' },
+  // grade hubs
+  '/kindergarten-math-worksheets/': { ws: 'addition/within-5', heading: 'Print a kindergarten addition sheet', note: 'Sums within 5, the first addition kindergarteners meet.' },
+  '/1st-grade-math-worksheets/': { ws: 'addition/within-20', heading: 'Print a 1st grade addition sheet', note: 'Facts within 20, the fluency goal for the end of 1st grade.' },
+  '/4th-grade-math-worksheets/': { ws: 'multiplication/2-digit-by-2-digit', heading: 'Print a 4th grade multiplication sheet', note: 'Two-digit by two-digit products with room for partial products under each problem.' },
+  '/5th-grade-math-worksheets/': { ws: 'fractions/adding-unlike-denominators', heading: 'Print a 5th grade fractions sheet', note: 'Adding fractions with unlike denominators, the main new fraction skill of 5th grade.' },
+  '/6th-grade-math-worksheets/': { ws: 'order-of-operations/with-exponents', heading: 'Print a 6th grade order of operations sheet', note: 'Expressions with squares, cubes, parentheses and all four operations. Every answer is a whole number.' },
+  '/7th-grade-math-worksheets/': { ws: 'integers/subtracting-integers', heading: 'Print a 7th grade integers sheet', note: 'Subtracting negative numbers, where most sign mistakes happen.' },
+  // guides
+  '/guides/addition-facts-strategies/': { ws: 'addition/within-10', heading: 'Practise the facts from this guide', note: 'Sums within 10: try counting on and doubles on these before moving to make-ten facts.' },
+  '/guides/subtraction-facts-strategies/': { ws: 'subtraction/within-20', heading: 'Practise thinking addition', note: 'Subtraction within 20, where counting back gets slow and thinking addition pays off.' },
+  '/guides/addition-with-regrouping/': { ws: 'addition/2-digit-with-regrouping', heading: 'Practise regrouping', note: 'Every sum needs at least one regroup, like 47 + 38 in the guide.' },
+  '/guides/subtraction-with-regrouping/': { ws: 'subtraction/2-digit-with-regrouping', heading: 'Practise borrowing', note: 'Every problem trades a ten for ten ones, like 62 − 27 in the guide.' },
+  '/guides/place-value-and-comparing-numbers/': { ws: 'comparing-numbers/3-digit', heading: 'Practise comparing by place value', note: 'Compare hundreds first, then tens, then ones, exactly as the guide sets out.' },
+  '/guides/multi-digit-multiplication/': { ws: 'multiplication/2-digit-by-1-digit', heading: 'Practise the standard algorithm', note: 'Start with two-digit by one-digit before moving to two-digit by two-digit.' },
+  '/guides/long-division-steps/': { ws: 'division/long-division-3-digit-by-1-digit', heading: 'Practise the four steps', note: 'Three-digit by one-digit problems with no remainder, so every answer can be checked by multiplying.' },
+  '/guides/division-facts/': { ws: 'division/facts', heading: 'Practise division facts', note: 'Pick the divisors your class knows the matching times tables for.' },
+  '/guides/equivalent-fractions/': { ws: 'fractions/equivalent-fractions', heading: 'Practise finding equivalent fractions', note: 'Find the missing number by multiplying or dividing top and bottom by the same amount.' },
+  '/guides/mixed-numbers-and-improper-fractions/': { ws: 'fractions/mixed-numbers-to-improper-fractions', heading: 'Practise converting mixed numbers', note: 'Multiply, add, keep the denominator. Pick grade 4, 5 or 6 for smaller or larger numbers.' },
+  '/guides/multiplying-and-dividing-fractions/': { ws: 'fractions/multiplying-fractions', heading: 'Practise multiplying fractions', note: 'Two proper fractions with denominators from 2 to 12.' },
+  '/guides/decimals/': { ws: 'decimals/adding-and-subtracting-decimals', heading: 'Practise lining up decimal points', note: 'Mixed lengths such as 34.7 + 8.25, so the zero-filling step from the guide is needed.' },
+  '/guides/rounding/': { ws: 'rounding/mixed-places', heading: 'Practise rounding to different places', note: 'Four- and five-digit numbers to round to the nearest ten, hundred or thousand, so students find the deciding digit each time.' },
+  '/guides/telling-time/': { ws: 'telling-time/5-minutes', heading: 'Practise reading clocks', note: 'Read the time to five minutes, watching where the hour hand sits just before the hour.' },
+  '/guides/exponents/': { ws: 'order-of-operations/exponents', heading: 'Practise evaluating powers', note: 'Bases from 2 to 12 with exponents up to 6, plus powers of 10.' },
+  '/guides/math-practice-at-home/': { ws: 'multiplication/facts-0-10', heading: 'Print a short practice sheet', note: 'A few minutes of times tables 0 to 10. Choose fewer problems for a quick daily routine.' },
+  '/guides/column-addition-and-subtraction/': { ws: 'maths/column-subtraction-3-digit', heading: 'Practise column subtraction (A4)', note: 'Three-digit column subtraction with exchanging, in UK wording.' },
 };
-const QUICK_NOTE = 'Choose the options, press <b>New worksheet</b> for a fresh set of problems, then print. The answer key prints on its own page.';
 
 // Reference charts drawn by scripts/chart-pins.js, shown at the top of the matching guide.
 const GUIDE_CHARTS = {
   'long-division-steps': { src: '/pins/chart-long-division-steps.jpg', alt: 'Long division steps chart: divide, multiply, subtract, bring down, with 744 divided by 6 worked out', caption: 'A one-page reminder of the four steps, with 744 ÷ 6 worked out. Print it for a math notebook or the classroom wall.' },
+  'equivalent-fractions': { src: '/pins/chart-fraction-wall.jpg', alt: 'Fraction wall from one whole down to twelfths, showing 1/2 = 2/4 = 3/6 and 1/3 = 2/6 = 4/12', caption: 'A fraction wall from one whole to twelfths. Lay a ruler across it to find fractions of equal length.' },
+  decimals: { src: '/pins/chart-decimal-place-value.jpg', alt: 'Decimal place value chart from thousands to thousandths for 3,582.469, with expanded form', caption: 'Each place from thousands to thousandths, using 3,582.469, with its expanded form.' },
+  'telling-time': { src: '/pins/chart-telling-time.jpg', alt: 'Teaching clock with the minutes marked around the edge and o’clock, quarter past, half past and quarter to', caption: 'The minutes for each number on the clock, and the four quarter-hour times.' },
+  'mixed-numbers-and-improper-fractions': { src: '/pins/chart-mixed-numbers-improper-fractions.jpg', alt: 'Chart converting 2 3/4 to 11/4 and 17/5 to 3 2/5 in three steps each', caption: 'Both conversions in three steps, with 2¾ = 11/4 and 17/5 = 3⅖.' },
 };
 
 function quickFor(ctx, path, others) {
   const q = QUICK[path];
-  const ws = q && ctx.worksheets.find((w) => w.slug === q.ws);
-  return ws ? quickMaker(ctx, ws, { heading: q.heading, note: QUICK_NOTE, others, pagePath: path }) : null;
+  if (!q) return null;
+  const ws = ctx.worksheets.find((w) => w.slug === q.ws);
+  if (!ws) throw new Error(`QUICK: no worksheet ${q.ws} for ${path}`);
+  return quickMaker(ctx, ws, { heading: q.heading, note: q.note, others, pagePath: path });
 }
 
 function guideChart(ctx, g) {
@@ -383,14 +424,12 @@ ${makerHtml}
 <div class="ws-below">
 <article class="prose">
 <h2>What's on this worksheet</h2>
-<p>${esc(ws.onSheet)} Each sheet comes with an answer key on a separate page.</p>
+<p>${esc(ws.onSheet)}</p>
 ${guideLink(ctx, guideFor(ctx, ws))}
 ${workedExample(ws, GENERATORS[cfg.gen].generate(makeRng(cfg.seed), { ...cfg.params }, ws.count))}
 <h2>Teaching tips</h2>
 <ul>${ws.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
 ${ws.byGrade ? `<h2>Which grade is this for?</h2>${ws.byGrade.map(([g, t]) => `<p><b>${esc(g)}.</b> ${esc(t)}</p>`).join('')}` : ''}
-<h2>How to use this worksheet maker</h2>
-<p>Press <b>New worksheet</b> for a fresh set of problems, then <b>Print</b>. To save a PDF instead, choose "Save as PDF" in the print window. Every sheet has a short code in the bottom corner. Copy the link to a sheet and you can print exactly the same problems again later, which is handy for retakes and for sharing with other teachers.</p>
 ${standardLine}
 </article>
 ${adSlot(ctx, 'bottom')}
@@ -672,7 +711,47 @@ export function notFoundPage(ctx) {
 const slugify = (t) => t.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const longDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
+// Worksheets whose best guide is not the first one that lists them (or the topic's
+// first guide). null means no guide fits, so the page shows no guide link.
+const GUIDE_FOR = {
+  'addition/2-digit-plus-1-digit': 'addition-with-regrouping',
+  'addition/5-digit': 'addition-with-regrouping',
+  'multiplication/4-digit-by-1-digit': 'multi-digit-multiplication',
+  'division/divide-multi-digit-by-1-digit': 'long-division-steps',
+  'fractions/mixed-numbers-to-improper-fractions-grade-4': 'mixed-numbers-and-improper-fractions',
+  'fractions/mixed-numbers-to-improper-fractions-grade-5': 'mixed-numbers-and-improper-fractions',
+  'mixed-operations/addition-and-subtraction-within-10': 'addition-facts-strategies',
+  'mixed-operations/addition-and-subtraction-within-20': 'subtraction-facts-strategies',
+  'mixed-operations/2-digit-addition-and-subtraction': 'subtraction-with-regrouping',
+  'mixed-operations/multiplication-and-division-facts': 'division-facts',
+  'mixed-operations/all-four-operations': 'math-fact-fluency',
+  'thanksgiving-math-worksheets/addition': 'addition-facts-strategies',
+  'thanksgiving-math-worksheets/subtraction': 'subtraction-facts-strategies',
+  'thanksgiving-math-worksheets/2-digit-addition-and-subtraction': 'addition-with-regrouping',
+  'thanksgiving-math-worksheets/multiplication': 'multiplication-facts-strategies',
+  'thanksgiving-math-worksheets/division': 'division-facts',
+  'christmas-math-worksheets/addition': 'addition-facts-strategies',
+  'christmas-math-worksheets/subtraction': 'subtraction-facts-strategies',
+  'christmas-math-worksheets/2-digit-addition-and-subtraction': 'addition-with-regrouping',
+  'christmas-math-worksheets/multiplication': 'multiplication-facts-strategies',
+  'christmas-math-worksheets/division': 'division-facts',
+  'maths/column-addition-2-digit': 'column-addition-and-subtraction',
+  'maths/times-tables': 'multiplication-facts-strategies',
+  'maths/short-multiplication': null,
+  'maths/long-multiplication': null,
+  'maths/telling-the-time-oclock-and-half-past': 'telling-time',
+  'maths/telling-the-time-quarter-past-and-quarter-to': 'telling-time',
+  'maths/telling-the-time-5-minutes': 'telling-time',
+  'maths/telling-the-time-to-the-minute': 'telling-time',
+};
+
 function guideFor(ctx, ws) {
+  if (ws.slug in GUIDE_FOR) {
+    const slug = GUIDE_FOR[ws.slug];
+    const g = slug && ctx.guides.find((x) => x.slug === slug);
+    if (slug && !g) throw new Error(`GUIDE_FOR: no guide ${slug} for ${ws.slug}`);
+    return g;
+  }
   return ctx.guides.find((g) => g.worksheets.includes(ws.slug)) || ctx.guides.find((g) => g.cats.includes(ws.cat));
 }
 
@@ -719,7 +798,16 @@ export function guidePage(ctx, g) {
   const minutes = Math.max(3, Math.round(words / 200));
   const toc = [...body.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>/g)].map((m) => `<li><a href="#${m[1]}">${m[2]}</a></li>`).join('');
   const practice = g.worksheets.map((sl) => ctx.worksheets.find((w) => w.slug === sl)).filter(Boolean);
-  const others = [...ctx.guides.filter((x) => x !== g && !!x.uk === !!g.uk), ...ctx.guides.filter((x) => x !== g && !!x.uk !== !!g.uk)].slice(0, 6);
+  // Only guides on the same topic (or practising the same sheets), not a fixed set of six.
+  const topicOf = (x) => new Set([...x.cats, ...x.worksheets.map((s) => s.split('/')[0])]);
+  const mine = topicOf(g);
+  const others = ctx.guides
+    .filter((x) => x !== g && !!x.uk === !!g.uk)
+    .map((x) => ({ x, n: [...topicOf(x)].filter((c) => mine.has(c)).length }))
+    .filter((o) => o.n > 0)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 3)
+    .map((o) => o.x);
   const crumbItems = [['/', 'Home'], ['/guides/', 'Guides'], [path, g.short]];
   const quick = quickFor(ctx, path, practice);
   const main = `<main id="main" class="wrap guide">
@@ -733,7 +821,7 @@ ${quick ? quick.html : ''}
 </div>
 ${adSlot(ctx, 'bottom')}
 <section class="related" aria-labelledby="prac-h"><h2 id="prac-h">${g.uk ? 'Practise' : 'Practice'} with these worksheets</h2><ul class="cards">${practice.map((w) => card(ctx, w)).join('')}</ul></section>
-<section class="related" aria-labelledby="more-g"><h2 id="more-g">More teaching guides</h2><ul class="guide-list">${others.map((x) => guideCard(ctx, x)).join('')}</ul></section>
+${others.length ? `<section class="related" aria-labelledby="more-g"><h2 id="more-g">Related guides</h2><ul class="guide-list">${others.map((x) => guideCard(ctx, x)).join('')}</ul></section>` : `<p class="more"><a href="${ctx.link('/guides/')}">All teaching guides</a></p>`}
 </main>`;
   const jsonld = [
     breadcrumbLd(ctx, crumbItems),

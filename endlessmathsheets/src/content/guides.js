@@ -283,6 +283,7 @@ ${h2('Teaching order')}
 
 const longDivision = {
   slug: 'long-division-steps',
+  updated: '2026-11-18', // chart added
   title: 'How to Do Long Division, Step by Step (With Worked Examples)',
   short: 'Long division',
   description: 'Long division explained step by step: divide, multiply, subtract, bring down. Worked examples with remainders, zeros in the quotient and 2-digit divisors.',
@@ -426,6 +427,7 @@ ${h2('Teaching order')}
 
 const mixedNumbers = {
   slug: 'mixed-numbers-and-improper-fractions',
+  updated: '2026-11-18', // chart added
   title: 'Mixed Numbers and Improper Fractions: How to Convert Both Ways',
   short: 'Mixed numbers and improper fractions',
   description: 'How to convert mixed numbers to improper fractions and improper fractions to mixed numbers, with worked examples, the reasons behind them and mistakes to avoid.',
@@ -482,6 +484,7 @@ ${h2('Choosing a level')}
 
 const equivalentFractions = {
   slug: 'equivalent-fractions',
+  updated: '2026-11-18', // chart added
   title: 'Equivalent Fractions, Simplifying and Comparing Fractions',
   short: 'Equivalent fractions',
   description: 'How to teach equivalent fractions: why multiplying top and bottom works, finding a missing number, simplifying with the GCF and comparing fractions.',
@@ -541,6 +544,7 @@ ${h2('Practice')}
 
 const decimals = {
   slug: 'decimals',
+  updated: '2026-11-18', // chart added
   title: 'Teaching Decimals: Place Value, Adding, Subtracting and Multiplying',
   short: 'Decimals',
   description: 'A guide to teaching decimals: place value to thousandths, comparing, adding and subtracting with the points lined up, multiplying, dividing and rounding.',
@@ -605,6 +609,7 @@ ${h2('Teaching order')}
 
 const tellingTime = {
   slug: 'telling-time',
+  updated: '2026-11-18', // chart added
   title: 'How to Teach Telling Time on an Analog Clock',
   short: 'Telling time',
   description: "How to teach telling time on an analog clock: a teaching order from o'clock to the minute, the hour hand trap, quarter past and quarter to, and drawing hands.",

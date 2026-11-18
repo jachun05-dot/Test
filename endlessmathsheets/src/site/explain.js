@@ -207,15 +207,20 @@ function regroups(p) {
 export function workedExample(ws, problems) {
   const p = ws.format === 'vertical' ? problems.reduce((best, q) => (regroups(q) > regroups(best) ? q : best), problems[0]) : problems[0];
   const uk = ws.locale === 'uk';
-  const intro = `<p>Here's how to solve a problem like the ones on this sheet, step by step.</p>`;
+  // The heading names the problem, so each page's example reads as its own.
+  const head = (label) => `<h2>Worked example${label ? `: ${label}` : ''}</h2>`;
+  const sym = { '+': '+', '−': '−', '-': '−', '×': '×' };
+  let label = '';
   let fig = '';
   let items = [];
   if (p.type === 'arith' && ws.format === 'vertical' && p.nums.length > 2 && p.op === '+' && !/\./.test(p.nums.join(''))) {
     const v = p.nums.map(Number);
     if (String(v.reduce((t, x) => t + x, 0)) !== String(p.ans).replace(/,/g, '')) throw new Error(`${ws.slug}: worked example disagrees with the answer key`);
     [fig, items] = [addManyWork(v), addManySteps(v, uk)];
+    label = v.map(fmt).join(' + ');
   } else if (p.type === 'arith' && ws.format === 'vertical' && p.nums.length === 2) {
     const [x, y] = p.nums;
+    label = `${x} ${sym[p.op] || p.op} ${y}`;
     if (/\./.test(x + y)) {
       const op = p.op === '+' ? '+' : '-';
       fig = decWork(x, y, op);
@@ -241,11 +246,12 @@ export function workedExample(ws, problems) {
     if (Math.floor(n / d) !== Number(p.q) || n % d !== Number(p.r)) throw new Error(`${ws.slug}: worked example disagrees with the answer key`);
     if (ws.slug === 'maths/short-division') [fig, items] = [busWork(n, d), busSteps(n, d)];
     else [fig, items] = [divWork(n, d, { uk }).html, divSteps(n, d, uk)];
+    label = `${fmt(n)} ÷ ${d}`;
   } else {
     const more = moreExample(ws, problems);
     if (!more) return '';
     const q = more.q ? `<p class="we-q">Problem: <b>${more.q}</b></p>` : '';
-    return `<h2>Worked example</h2>${intro}${q}${more.fig}${list(more.items)}${more.extra || ''}`;
+    return `${head('')}${q}${more.fig}${list(more.items)}${more.extra || ''}`;
   }
-  return `<h2>Worked example</h2>${intro}${fig}${list(items)}`;
+  return `${head(label)}${fig}${list(items)}`;
 }
