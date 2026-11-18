@@ -2,8 +2,20 @@
 // 1. sends www.endlessmathsheets.com to the bare domain (301), so search
 //    engines see one copy of every page;
 // 2. adds the security headers built by scripts/build.js to every response;
-// 3. accepts CSP violation reports at /csp-report and logs them.
+// 3. accepts CSP violation reports at /csp-report and logs them;
+// 4. serves files listed in generated-overlay.js (only set by scripts/deploy-direct.js).
 import HEADERS from './generated-headers.js';
+import OVERLAY from './generated-overlay.js';
+
+const decoded = new Map();
+function overlayResponse(entry) {
+  let body = decoded.get(entry);
+  if (!body) {
+    body = entry.b64 ? Uint8Array.from(atob(entry.b64), (c) => c.charCodeAt(0)) : entry.text;
+    decoded.set(entry, body);
+  }
+  return new Response(body, { headers: { 'content-type': entry.type, 'cache-control': 'public, max-age=0, must-revalidate' } });
+}
 
 export default {
   async fetch(request, env) {
@@ -13,7 +25,8 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
     if (url.pathname === '/csp-report') return cspReport(request);
-    const upstream = await env.ASSETS.fetch(request);
+    const entry = (request.method === 'GET' || request.method === 'HEAD') && OVERLAY[url.pathname];
+    const upstream = entry ? overlayResponse(entry) : await env.ASSETS.fetch(request);
     const response = new Response(upstream.body, upstream);
     for (const [name, value] of Object.entries(HEADERS)) response.headers.set(name, value);
     return response;
