@@ -108,7 +108,21 @@ async function overlayDeploy() {
   }
 }
 
-(mode === 'full' ? full() : overlayDeploy()).catch((e) => {
-  console.error(e.message);
-  process.exit(1);
-});
+// After a real deploy, tell IndexNow search engines which pages changed today.
+// A failure here is reported but does not fail the deploy.
+async function pingIndexNow() {
+  if (wranglerArgs.includes('--dry-run')) return;
+  try {
+    const { changedUrls, submit } = await import('./indexnow.js');
+    console.log('indexnow', JSON.stringify(await submit(await changedUrls())));
+  } catch (e) {
+    console.warn(`indexnow skipped: ${e.message}`);
+  }
+}
+
+(mode === 'full' ? full() : overlayDeploy())
+  .then(pingIndexNow)
+  .catch((e) => {
+    console.error(e.message);
+    process.exit(1);
+  });

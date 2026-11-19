@@ -136,6 +136,8 @@ async function main() {
       .join('\n');
     await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
     await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
+    // IndexNow key file at the root (protocol option 1).
+    if (site.indexNowKey) await write(`${site.indexNowKey}.txt`, site.indexNowKey);
     if (site.adsense.client) {
       const pub = site.adsense.client.replace(/^ca-/, '');
       await write('ads.txt', `google.com, ${pub}, DIRECT, f08c47fec0942fa0\n`);

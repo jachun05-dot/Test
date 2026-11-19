@@ -122,7 +122,7 @@ const jsonScript = (id, data) =>
 // the artifact host adds its own.
 // errorPage: the 404 page, which gets no canonical URL, is kept out of search,
 // and shows no ads (AdSense does not allow ads on error pages).
-export function page(ctx, { title, description, path, main, jsonld = [], scripts = '', bare = false, bodyClass = '', lang = 'en', paper = 'letter', alternates = null, errorPage = false }) {
+export function page(ctx, { title, description, path, main, jsonld = [], scripts = '', bare = false, bodyClass = '', lang = 'en', paper = 'letter', alternates = null, errorPage = false, ogType = 'website' }) {
   const L = ctx.link;
   const canonical = ctx.site.url + path;
   const ads = ctx.site.adsense.client && !errorPage
@@ -134,7 +134,7 @@ export function page(ctx, { title, description, path, main, jsonld = [], scripts
 <meta name="description" content="${esc(description)}">
 ${errorPage ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${canonical}">`}
 ${alternates ? alternates.map(([hl, href]) => `<link rel="alternate" hreflang="${hl}" href="${ctx.site.url}${href}">`).join('\n') : ''}
-<meta property="og:type" content="website">
+<meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="Endless Math Sheets">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
@@ -885,6 +885,7 @@ ${others.length ? `<section class="related" aria-labelledby="more-g"><h2 id="mor
     jsonld,
     lang: g.uk ? 'en-GB' : 'en',
     paper: quick ? quick.paper : g.uk ? 'a4' : 'letter',
+    ogType: 'article', // guides are articles: enables Pinterest article rich Pins
     ...(quick ? { scripts: quick.scripts, bodyClass: 'has-maker' } : {}),
   });
 }
