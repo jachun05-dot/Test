@@ -383,6 +383,11 @@ const QUICK = {
   '/guides/telling-time/': { ws: 'telling-time/5-minutes', heading: 'Practice reading clocks', note: 'Read the time to five minutes, watching where the hour hand sits just before the hour.' },
   '/guides/exponents/': { ws: 'order-of-operations/exponents', heading: 'Practice evaluating powers', note: 'Bases from 2 to 12 with exponents up to 6, plus powers of 10.' },
   '/guides/math-practice-at-home/': { ws: 'multiplication/facts-0-10', heading: 'Print a short practice sheet', note: 'A few minutes of times tables 0 to 10. Choose fewer problems for a quick daily routine.' },
+  // guides Bing shows most (Bing Webmaster page report, 2026-11-19)
+  '/guides/bus-stop-method/': { ws: 'maths/short-division', heading: 'Practise the bus stop method (A4)', note: 'Four-digit numbers divided by 2 to 9 in the bus stop layout, some with a remainder.' },
+  '/guides/integers/': { ws: 'integers/adding-integers', heading: 'Practice adding integers', note: 'Numbers from −20 to 20 with at least one negative in every problem; switch to subtracting, multiplying or dividing from the links below.' },
+  '/guides/number-bonds/': { ws: 'maths/number-bonds-to-10', heading: 'Practise number bonds to 10 (A4)', note: 'Every bond to 10 in four forms, such as 4 + __ = 10 and 10 − 4 = __, for Year 1.' },
+  '/guides/order-of-operations/': { ws: 'order-of-operations/basic', heading: 'Practice the order of operations', note: 'Expressions with two or three operations, some with parentheses. Every answer is a whole number.' },
   '/guides/column-addition-and-subtraction/': { ws: 'maths/column-subtraction-3-digit', heading: 'Practise column subtraction (A4)', note: 'Three-digit column subtraction with exchanging, in UK wording.' },
 };
 
