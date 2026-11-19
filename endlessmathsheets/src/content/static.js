@@ -8,6 +8,8 @@ export function staticPages(site, worksheetCount, updated, guideCount = 0) {
       heading: 'About Endless Math Sheets',
       description: 'Endless Math Sheets makes free printable math worksheets with answer keys and step-by-step teaching guides for kindergarten through 7th grade.',
       body: `<p>Endless Math Sheets is a free collection of ${worksheetCount} math worksheet makers and ${guideCount} teaching guides for kindergarten through 7th grade, plus A4 maths worksheets for schools in the UK and Australia. Each worksheet creates a new set of problems every time you click, so a class never runs out of practice and no two students need the same sheet.</p>
+<h2>Who runs the site</h2>
+<p>Endless Math Sheets is run by the Endless Math Sheets team, a small independent publisher. We are not part of a school district, a textbook company or a tutoring business, and nobody pays us to feature a product. The team writes the worksheet rules and the teaching guides, builds the site and answers every email sent to <a href="mailto:${email}">${email}</a>.</p>
 <h2>Why we made it</h2>
 <p>Most free worksheets online are fixed PDFs. Once a class has done the sheet, it's used up, and the answers are easy to find. Teachers and parents told us the same thing again and again: they wanted more practice on exactly the skill a child is working on, such as two-digit subtraction where every problem needs regrouping, without hunting through dozens of sites. Endless Math Sheets is built around that idea: one precise skill per worksheet, unlimited versions, and an answer key for every one.</p>
 <h2>How the worksheets are made</h2>
@@ -15,6 +17,14 @@ export function staticPages(site, worksheetCount, updated, guideCount = 0) {
 <p>Each sheet has a short code printed in the corner. Copy the link to a sheet and you can print exactly the same problems again later, which is handy for retakes and for sharing with other teachers.</p>
 <h2>How we check them</h2>
 <p>Before any change goes live, automated tests generate thousands of worksheets and check every answer independently, including fractions, which are checked as exact values rather than rounded decimals. Every worksheet is also printed to Letter and A4 paper in a test browser to make sure it fits its page. The worked examples in our teaching guides are drawn by the same checked code, so every carried digit and long division step shown is correct.</p>
+<p>A new worksheet goes through the same steps every time:</p>
+<ol>
+<li>We write down its rule: the number ranges, whether problems must regroup or leave a remainder, and how many fit on a page.</li>
+<li>We check the rule against the grade-level standard it is meant to practice, and name that standard on the page.</li>
+<li>Automated tests generate thousands of sheets from the rule and check every problem and every answer.</li>
+<li>We print it on Letter and A4 paper, with and without a background, and look at the result before it is published.</li>
+</ol>
+<p>Teaching guides are checked the same way: every number in a worked example is calculated, not typed, and the explanations follow the methods used in US classrooms (or, for UK guides, in schools in England).</p>
 <h2>Teaching guides</h2>
 <p>Our <a href="/guides/">teaching guides</a> explain the methods behind the worksheets: regrouping, multiplication fact strategies, long division, fractions, decimals, telling time, the order of operations and more. Each one has worked examples, the mistakes students make most often and a suggested teaching order. They are written to match the Common Core State Standards and, for the UK guides, the National Curriculum for England.</p>
 <h2>Who it is for</h2>
@@ -31,7 +41,9 @@ export function staticPages(site, worksheetCount, updated, guideCount = 0) {
       title: 'Contact | Endless Math Sheets',
       heading: 'Contact',
       description: 'Contact Endless Math Sheets with questions, corrections or requests for new printable math worksheets.',
-      body: `<p>Questions, corrections and worksheet requests are welcome. Email <a href="mailto:${email}">${email}</a>. We read every message.</p>
+      body: `<p>Questions, corrections and worksheet requests are welcome. Email <a href="mailto:${email}">${email}</a>. The Endless Math Sheets team reads every message and replies within 3 business days.</p>
+<h2>What happens next</h2>
+<p>When you report a mistake, we recreate your sheet from its code, check it, and fix the rule or the text if something is wrong. Fixes usually go live within a week, and we will write back to say what changed. Worksheet requests go on our list; the ones asked for most often are added first.</p>
 <h2>Reporting a mistake</h2>
 <p>If a problem or answer looks wrong, please include the link to the worksheet (copy it with the Copy link button) or the sheet code printed in the bottom corner. The code lets us recreate exactly the sheet you printed.</p>
 <h2>Requesting a worksheet or guide</h2>

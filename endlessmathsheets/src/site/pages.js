@@ -409,6 +409,26 @@ function guideChart(ctx, g) {
   return `<figure class="guide-chart"><a href="${ctx.link(c.src)}"><img src="${ctx.link(small)}" alt="${esc(c.alt)}" width="840" height="1260" loading="lazy" decoding="async"></a><figcaption>${esc(c.caption)}</figcaption></figure>`;
 }
 
+// Times-table pages with extra notes: the 12 facts (marking the ones already known
+// from the 1s, 2s, 5s and 10s, or from a smaller table), common mistakes and a warm-up.
+function tableExtras(ws) {
+  if (!ws.table) return '';
+  const n = ws.table;
+  const facts = Array.from({ length: 12 }, (_, i) => {
+    const k = i + 1;
+    const known = [1, 2, 5, 10].includes(k) ? `same as ${k} × ${n}` : k < n ? `same as ${k} × ${n}` : '';
+    return `<li${known ? ' class="known"' : ''}><b>${n} × ${k} = ${n * k}</b>${known ? `<span>${known}</span>` : ''}</li>`;
+  }).join('');
+  const newFacts = Array.from({ length: 12 }, (_, i) => i + 1).filter((k) => k >= n && ![1, 2, 5, 10].includes(k)).length;
+  return `<h2>The ${n} times table at a glance</h2>
+<p>Facts in grey are ones students already know from the 1s, 2s, 5s and 10s, or from a smaller table (turned around). That leaves ${newFacts} new facts to learn in the ${n}s.</p>
+<ul class="tt-glance">${facts}</ul>
+<h2>Mistakes to watch for</h2>
+<ul>${ws.mistakes.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
+<h2>Two-minute warm-up</h2>
+<p>${esc(ws.warmup)}</p>`;
+}
+
 export function worksheetPage(ctx, ws) {
   const L = ctx.link;
   const cat = ctx.catBySlug[ws.cat];
@@ -444,7 +464,7 @@ ${makerHtml}
 ${guideLink(ctx, guideFor(ctx, ws))}
 ${workedExample(ws, GENERATORS[cfg.gen].generate(makeRng(cfg.seed), { ...cfg.params }, ws.count))}
 <h2>Teaching tips</h2>
-<ul>${ws.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+<ul>${ws.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${tableExtras(ws)}
 ${ws.byGrade ? `<h2>Which grade is this for?</h2>${ws.byGrade.map(([g, t]) => `<p><b>${esc(g)}.</b> ${esc(t)}</p>`).join('')}` : ''}
 ${standardLine}
 </article>

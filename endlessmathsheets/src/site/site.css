@@ -168,6 +168,12 @@ p { margin: 0; }
   .quick .stage:not(.is-open)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 96px; background: linear-gradient(transparent, var(--surface)); pointer-events: none; }
   .peek-btn { display: inline-flex; justify-self: center; margin-top: -4px; }
 }
+.tt-glance { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.tt-glance li { margin: 0 !important; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); display: flex; flex-direction: column; }
+.tt-glance b { font-weight: 700; }
+.tt-glance .known { color: var(--muted); background: transparent; }
+.tt-glance .known b { font-weight: 400; }
+.tt-glance span { font-size: 0.82rem; }
 .guide-chart { margin: 0 0 24px; max-width: 420px; }
 .guide-chart img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); display: block; }
 .guide-chart figcaption { font-size: 0.92rem; color: var(--muted); margin-top: 8px; }

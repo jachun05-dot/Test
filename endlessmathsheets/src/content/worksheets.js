@@ -428,8 +428,46 @@ const TABLE_NOTES = {
   12: ['The 12s show up in measurement (12 inches in a foot), time (12 months, 12 hours) and counting by the dozen. Each fact splits into a 10s fact and a 2s fact.', ['12 × 7 = 10 × 7 + 2 × 7 = 70 + 14 = 84.', 'Learning the 12s this way is a first look at the distributive property, which students use later for multi-digit multiplication.']],
 };
 
+// More for some tables: the mistakes teachers actually see and a short warm-up.
+// Added a few tables at a time (6–9 on 2026-11-19); the page also lists the facts.
+const TABLE_MORE = {
+  6: {
+    mistakes: [
+      'Swapping 6 × 7 = 42 and 6 × 8 = 48. Anchor one of them: "6 × 8 is 48: the 8 is in both".',
+      'Writing 6 × 9 = 56. Check with the 9s pattern: 9 × 6 has digits that add to 9, so it is 54.',
+      'Counting on from the wrong fact, such as 6 × 7 = 36 + 7 = 43 (36 is 6 × 6, so the answer is 42).',
+    ],
+    warmup: 'Ask for the 3s fact first, then double it out loud: "3 × 8 is 24, so 6 × 8 is 48." Go round the room with 3 × 4 to 3 × 9.',
+  },
+  7: {
+    mistakes: [
+      'Writing 7 × 8 = 54 or 58. "5, 6, 7, 8": 56 = 7 × 8.',
+      'Mixing up 7 × 6 = 42 and 7 × 7 = 49. Build 7 × 7 from 7 × 6: one more 7 makes 49.',
+      'Giving 7 × 9 = 61 or 64. 7 × 10 is 70, take away one 7: 63.',
+    ],
+    warmup: 'Count backwards by 7s from 84 (7 × 12) to 0 as a class. Stop on each answer and ask which fact it is.',
+  },
+  8: {
+    mistakes: [
+      'Writing 8 × 7 = 54. Double the 4s fact: 4 × 7 = 28, and 28 doubled is 56.',
+      'Writing 8 × 6 = 46. 6 doubled three times is 12, 24, 48.',
+      'Stopping one doubling short, such as 8 × 9 = 36 (that is 4 × 9; double it again for 72).',
+    ],
+    warmup: 'Doubling chains: say a number from 2 to 12 and the class doubles it three times out loud ("7: 14, 28, 56"). The last number is the 8s fact.',
+  },
+  9: {
+    mistakes: [
+      'Writing 9 × 6 = 56. The digits of a 9s answer up to 9 × 10 add to 9, and 5 + 6 = 11, so 56 cannot be right. It is 54.',
+      'Folding the wrong finger in the finger trick. For 9 × 7, count seven fingers from the left before folding.',
+      'Subtracting the wrong amount in 10 × n − n, such as 9 × 8 = 80 − 9 = 71. Take away 8, not 9: 72.',
+    ],
+    warmup: 'Say a number from 2 to 10; students answer with 10 times it, then take that number away: "6: 60, take 6 away, 54."',
+  },
+};
+
 for (let n = 2; n <= 12; n++) {
   const [intro, tips] = TABLE_NOTES[n];
+  const more = TABLE_MORE[n];
   ws({
     slug: `multiplication/${n}-times-table`, cat: 'multiplication', group: 'Times tables', card: `${n} times table`,
     title: `${n} Times Table Worksheets`, sheet: `Multiplying by ${n}`, instr: 'Multiply.',
@@ -439,6 +477,7 @@ for (let n = 2; n <= 12; n++) {
     intro,
     onSheet: `Facts from ${n} ${TIMES} 1 to ${n} ${TIMES} 12, with ${n} sometimes first and sometimes second. Choose "In order first" to start with ${n} ${TIMES} 1, ${n} ${TIMES} 2, ${n} ${TIMES} 3 and so on.`,
     tips,
+    ...(more ? { table: n, mistakes: more.mistakes, warmup: more.warmup } : {}),
   });
 }
 
