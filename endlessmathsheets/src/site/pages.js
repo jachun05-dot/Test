@@ -120,17 +120,19 @@ const jsonScript = (id, data) =>
 
 // Full page. In preview mode the home page drops its document wrapper, because
 // the artifact host adds its own.
-export function page(ctx, { title, description, path, main, jsonld = [], scripts = '', bare = false, bodyClass = '', lang = 'en', paper = 'letter', alternates = null }) {
+// errorPage: the 404 page, which gets no canonical URL, is kept out of search,
+// and shows no ads (AdSense does not allow ads on error pages).
+export function page(ctx, { title, description, path, main, jsonld = [], scripts = '', bare = false, bodyClass = '', lang = 'en', paper = 'letter', alternates = null, errorPage = false }) {
   const L = ctx.link;
   const canonical = ctx.site.url + path;
-  const ads = ctx.site.adsense.client
+  const ads = ctx.site.adsense.client && !errorPage
     ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(ctx.site.adsense.client)}" crossorigin="anonymous"></script>`
     : '';
   const head = `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${canonical}">
+${errorPage ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${canonical}">`}
 ${alternates ? alternates.map(([hl, href]) => `<link rel="alternate" hreflang="${hl}" href="${ctx.site.url}${href}">`).join('\n') : ''}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Endless Math Sheets">
@@ -676,8 +678,8 @@ export function homePage(ctx) {
   const main = `<main id="main">
 <section class="hero"><div class="wrap hero-in">
 <div class="hero-copy">
-<p class="eyebrow">Free printable math worksheets</p>
-<h1>A new worksheet <mark>every time</mark> you click.</h1>
+<p class="eyebrow">Kindergarten to 7th grade · answer keys included</p>
+<h1>Free printable math worksheets, <mark>new every time</mark> you click.</h1>
 <p class="lede">${ctx.worksheets.length} worksheet makers from kindergarten to 7th grade. Pick a skill, choose how many problems, and print it with an answer key. No sign-up, no limits.</p>
 <div class="hero-cta"><a class="btn btn-primary" href="#topics">Browse topics</a><a class="btn" href="${L('/multiplication/facts-0-10/')}">Multiplication facts</a></div>
 </div>
@@ -739,7 +741,7 @@ export function notFoundPage(ctx) {
   const main = `<main id="main" class="wrap text-page"><article class="prose"><h1>That page isn't here</h1><p>The link may be old or mistyped. Try one of these instead:</p><ul>${ctx.categories
     .map((c) => `<li><a href="${L(`/${c.slug}/`)}">${esc(c.title)}</a></li>`)
     .join('')}</ul></article></main>`;
-  return page(ctx, { title: 'Page not found | Endless Math Sheets', description: 'This page could not be found.', path: '/404', main });
+  return page(ctx, { title: 'Page not found | Endless Math Sheets', description: 'This page could not be found.', path: '/', main, errorPage: true });
 }
 
 // ---------- teaching guides ----------
