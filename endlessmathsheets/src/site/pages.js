@@ -191,7 +191,14 @@ export function worksheetConfig(ws, site) {
   };
 }
 
+// The same card appears on many pages; work its example out once per worksheet.
+const exampleCache = new Map();
 function exampleText(ws) {
+  if (!exampleCache.has(ws.slug)) exampleCache.set(ws.slug, exampleTextUncached(ws));
+  return exampleCache.get(ws.slug);
+}
+
+function exampleTextUncached(ws) {
   const p = GENERATORS[ws.gen].generate(makeRng(defaultSeed(ws) + 7), ws.params, 1)[0];
   if (!p) return '';
   if (p.type === 'clock') return `${p.h}:${String(p.m).padStart(2, '0')}`;
@@ -277,13 +284,17 @@ function optionsForm(ws, cfg, preview) {
   fields.push(`<div class="field"><label for="o-bg">Background</label><select id="o-bg" name="bg"><option value="" selected>None (saves ink)</option>${[...new Set(Object.values(BACKGROUNDS).map((b) => b.season))]
     .map((season) => `<optgroup label="${esc(season)}">${Object.entries(BACKGROUNDS)
       .filter(([, b]) => b.season === season)
-      .map(([id, b]) => `<option value="${id}">${esc(b.label)}</option>`)
+      .map(([id, b]) => `<option value="${id}">${esc(ws.locale === 'uk' ? b.label.replace(/\bcolor\b/g, 'colour') : b.label)}</option>`)
       .join('')}</optgroup>`)
     .join('')}</select></div>`);
   fields.push(`<div class="field checks"><label class="check"><input type="checkbox" name="key" id="o-key" checked><span>Print the answer key</span></label><label class="check"><input type="checkbox" name="name" id="o-name" checked><span>Name and date line</span></label></div>`);
   fields.push(`<div class="field code"><span>Sheet code <b id="sheet-code">${seedToCode(cfg.seed)}</b></span><button type="button" class="link-btn" id="btn-link">Copy link to this sheet</button><span class="status" id="status" role="status" aria-live="polite"></span></div>`);
   return `<form id="opts" class="opts-form" autocomplete="off">${fields.join('')}</form>`;
 }
+
+// The engine modules app.js imports, fetched at once instead of one import level at a time.
+const ENGINE_MODULES = ['index', 'rng', 'generators', 'render', 'numbers', 'tokens', 'themes', 'backgrounds'];
+const modulePreloads = (ctx) => ENGINE_MODULES.map((m) => `<link rel="modulepreload" href="${ctx.link(`/assets/js/engine/${m}.js`)}">`).join('') + '\n';
 
 // The worksheet maker: buttons, options and the live sheet. One per page.
 // `seedFor` lets a hub or guide show a different starting sheet from the worksheet page.
@@ -308,7 +319,7 @@ ${printBtn}
 <div class="stage"><div class="sheets" id="sheets" data-view="sheet" data-paper="${paper}" data-print-key="1">${html}</div></div>
 ${seedFor ? '<button type="button" class="btn peek-btn">Show the whole sheet</button>\n' : ''}</div>
 </section>`;
-  const scripts = `${jsonScript('ws-config', cfg)}\n<script type="module" src="${L('/assets/js/app.js')}?v=${ctx.version}"></script>`;
+  const scripts = `${jsonScript('ws-config', cfg)}\n${modulePreloads(ctx)}<script type="module" src="${L('/assets/js/app.js')}?v=${ctx.version}"></script>`;
   return { section, scripts, cfg, paper };
 }
 
@@ -354,21 +365,21 @@ const QUICK = {
   '/6th-grade-math-worksheets/': { ws: 'order-of-operations/with-exponents', heading: 'Print a 6th grade order of operations sheet', note: 'Expressions with squares, cubes, parentheses and all four operations. Every answer is a whole number.' },
   '/7th-grade-math-worksheets/': { ws: 'integers/subtracting-integers', heading: 'Print a 7th grade integers sheet', note: 'Subtracting negative numbers, where most sign mistakes happen.' },
   // guides
-  '/guides/addition-facts-strategies/': { ws: 'addition/within-10', heading: 'Practise the facts from this guide', note: 'Sums within 10: try counting on and doubles on these before moving to make-ten facts.' },
-  '/guides/subtraction-facts-strategies/': { ws: 'subtraction/within-20', heading: 'Practise thinking addition', note: 'Subtraction within 20, where counting back gets slow and thinking addition pays off.' },
-  '/guides/addition-with-regrouping/': { ws: 'addition/2-digit-with-regrouping', heading: 'Practise regrouping', note: 'Every sum needs at least one regroup, like 47 + 38 in the guide.' },
-  '/guides/subtraction-with-regrouping/': { ws: 'subtraction/2-digit-with-regrouping', heading: 'Practise borrowing', note: 'Every problem trades a ten for ten ones, like 62 − 27 in the guide.' },
-  '/guides/place-value-and-comparing-numbers/': { ws: 'comparing-numbers/3-digit', heading: 'Practise comparing by place value', note: 'Compare hundreds first, then tens, then ones, exactly as the guide sets out.' },
-  '/guides/multi-digit-multiplication/': { ws: 'multiplication/2-digit-by-1-digit', heading: 'Practise the standard algorithm', note: 'Start with two-digit by one-digit before moving to two-digit by two-digit.' },
-  '/guides/long-division-steps/': { ws: 'division/long-division-3-digit-by-1-digit', heading: 'Practise the four steps', note: 'Three-digit by one-digit problems with no remainder, so every answer can be checked by multiplying.' },
-  '/guides/division-facts/': { ws: 'division/facts', heading: 'Practise division facts', note: 'Pick the divisors your class knows the matching times tables for.' },
-  '/guides/equivalent-fractions/': { ws: 'fractions/equivalent-fractions', heading: 'Practise finding equivalent fractions', note: 'Find the missing number by multiplying or dividing top and bottom by the same amount.' },
-  '/guides/mixed-numbers-and-improper-fractions/': { ws: 'fractions/mixed-numbers-to-improper-fractions', heading: 'Practise converting mixed numbers', note: 'Multiply, add, keep the denominator. Pick grade 4, 5 or 6 for smaller or larger numbers.' },
-  '/guides/multiplying-and-dividing-fractions/': { ws: 'fractions/multiplying-fractions', heading: 'Practise multiplying fractions', note: 'Two proper fractions with denominators from 2 to 12.' },
-  '/guides/decimals/': { ws: 'decimals/adding-and-subtracting-decimals', heading: 'Practise lining up decimal points', note: 'Mixed lengths such as 34.7 + 8.25, so the zero-filling step from the guide is needed.' },
-  '/guides/rounding/': { ws: 'rounding/mixed-places', heading: 'Practise rounding to different places', note: 'Four- and five-digit numbers to round to the nearest ten, hundred or thousand, so students find the deciding digit each time.' },
-  '/guides/telling-time/': { ws: 'telling-time/5-minutes', heading: 'Practise reading clocks', note: 'Read the time to five minutes, watching where the hour hand sits just before the hour.' },
-  '/guides/exponents/': { ws: 'order-of-operations/exponents', heading: 'Practise evaluating powers', note: 'Bases from 2 to 12 with exponents up to 6, plus powers of 10.' },
+  '/guides/addition-facts-strategies/': { ws: 'addition/within-10', heading: 'Practice the facts from this guide', note: 'Sums within 10: try counting on and doubles on these before moving to make-ten facts.' },
+  '/guides/subtraction-facts-strategies/': { ws: 'subtraction/within-20', heading: 'Practice thinking addition', note: 'Subtraction within 20, where counting back gets slow and thinking addition pays off.' },
+  '/guides/addition-with-regrouping/': { ws: 'addition/2-digit-with-regrouping', heading: 'Practice regrouping', note: 'Every sum needs at least one regroup, like 47 + 38 in the guide.' },
+  '/guides/subtraction-with-regrouping/': { ws: 'subtraction/2-digit-with-regrouping', heading: 'Practice borrowing', note: 'Every problem trades a ten for ten ones, like 62 − 27 in the guide.' },
+  '/guides/place-value-and-comparing-numbers/': { ws: 'comparing-numbers/3-digit', heading: 'Practice comparing by place value', note: 'Compare hundreds first, then tens, then ones, exactly as the guide sets out.' },
+  '/guides/multi-digit-multiplication/': { ws: 'multiplication/2-digit-by-1-digit', heading: 'Practice the standard algorithm', note: 'Start with two-digit by one-digit before moving to two-digit by two-digit.' },
+  '/guides/long-division-steps/': { ws: 'division/long-division-3-digit-by-1-digit', heading: 'Practice the four steps', note: 'Three-digit by one-digit problems with no remainder, so every answer can be checked by multiplying.' },
+  '/guides/division-facts/': { ws: 'division/facts', heading: 'Practice division facts', note: 'Pick the divisors your class knows the matching times tables for.' },
+  '/guides/equivalent-fractions/': { ws: 'fractions/equivalent-fractions', heading: 'Practice finding equivalent fractions', note: 'Find the missing number by multiplying or dividing top and bottom by the same amount.' },
+  '/guides/mixed-numbers-and-improper-fractions/': { ws: 'fractions/mixed-numbers-to-improper-fractions', heading: 'Practice converting mixed numbers', note: 'Multiply, add, keep the denominator. Pick grade 4, 5 or 6 for smaller or larger numbers.' },
+  '/guides/multiplying-and-dividing-fractions/': { ws: 'fractions/multiplying-fractions', heading: 'Practice multiplying fractions', note: 'Two proper fractions with denominators from 2 to 12.' },
+  '/guides/decimals/': { ws: 'decimals/adding-and-subtracting-decimals', heading: 'Practice lining up decimal points', note: 'Mixed lengths such as 34.7 + 8.25, so the zero-filling step from the guide is needed.' },
+  '/guides/rounding/': { ws: 'rounding/mixed-places', heading: 'Practice rounding to different places', note: 'Four- and five-digit numbers to round to the nearest ten, hundred or thousand, so students find the deciding digit each time.' },
+  '/guides/telling-time/': { ws: 'telling-time/5-minutes', heading: 'Practice reading clocks', note: 'Read the time to five minutes, watching where the hour hand sits just before the hour.' },
+  '/guides/exponents/': { ws: 'order-of-operations/exponents', heading: 'Practice evaluating powers', note: 'Bases from 2 to 12 with exponents up to 6, plus powers of 10.' },
   '/guides/math-practice-at-home/': { ws: 'multiplication/facts-0-10', heading: 'Print a short practice sheet', note: 'A few minutes of times tables 0 to 10. Choose fewer problems for a quick daily routine.' },
   '/guides/column-addition-and-subtraction/': { ws: 'maths/column-subtraction-3-digit', heading: 'Practise column subtraction (A4)', note: 'Three-digit column subtraction with exchanging, in UK wording.' },
 };
@@ -393,7 +404,9 @@ function quickFor(ctx, path, others) {
 function guideChart(ctx, g) {
   const c = GUIDE_CHARTS[g.slug];
   if (!c) return '';
-  return `<figure class="guide-chart"><a href="${ctx.link(c.src)}"><img src="${ctx.link(c.src)}" alt="${esc(c.alt)}" width="1000" height="1500" loading="lazy" decoding="async"></a><figcaption>${esc(c.caption)}</figcaption></figure>`;
+  // A small WebP copy (src/static/charts/, 840 px) on the page; the link opens the full-size chart.
+  const small = c.src.replace('/pins/', '/charts/').replace(/\.jpg$/, '.webp');
+  return `<figure class="guide-chart"><a href="${ctx.link(c.src)}"><img src="${ctx.link(small)}" alt="${esc(c.alt)}" width="840" height="1260" loading="lazy" decoding="async"></a><figcaption>${esc(c.caption)}</figcaption></figure>`;
 }
 
 export function worksheetPage(ctx, ws) {
@@ -681,7 +694,7 @@ ${jsonScript('demo-config', demoCfg)}
   const jsonld = [
     { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Endless Math Sheets', url: `${ctx.site.url}/` },
   ];
-  const scripts = `<script type="module" src="${L('/assets/js/app.js')}?v=${ctx.version}"></script>`;
+  const scripts = `${modulePreloads(ctx)}<script type="module" src="${L('/assets/js/app.js')}?v=${ctx.version}"></script>`;
   return page(ctx, {
     title: 'Endless Math Sheets: Free Printable Math Worksheets With Answer Keys',
     description: `Free printable math worksheets for kindergarten to 7th grade. ${ctx.worksheets.length} worksheet makers create a new sheet every click, each with an answer key.`,
@@ -866,7 +879,7 @@ ${crumbs(ctx, crumbItems)}
 ${uk.length ? `<section class="ws-group"><h2>UK and Australia</h2><ul class="guide-list">${uk.map((g) => guideCard(ctx, g)).join('')}</ul></section>` : ''}
 <div class="hub-guide"><article class="prose"><h2>How these guides are written</h2>
 <p>Every guide explains one method the way it is usually taught in US classrooms (and, for the UK guides, in schools in England), from the first concrete idea to the written method. Worked examples are drawn by the same code that checks our worksheet answer keys, so every carried digit, regrouped number and long division step is correct.</p>
-<p>Each guide ends with the worksheets that practise that skill, in the order we suggest using them. If you spot a mistake or want a guide on another topic, write to <a href="mailto:${esc(ctx.site.contactEmail)}">${esc(ctx.site.contactEmail)}</a>.</p></article></div>
+<p>Each guide ends with the worksheets that practice that skill, in the order we suggest using them. If you spot a mistake or want a guide on another topic, write to <a href="mailto:${esc(ctx.site.contactEmail)}">${esc(ctx.site.contactEmail)}</a>.</p></article></div>
 </main>`;
   return page(ctx, {
     title: 'Math Teaching Guides: Step-by-Step Methods With Worked Examples',

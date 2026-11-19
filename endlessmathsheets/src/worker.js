@@ -34,16 +34,23 @@ export default {
 };
 
 async function cspReport(request) {
-  if (request.method !== 'POST') return new Response('POST only', { status: 405 });
-  const body = await request.text();
-  if (body.length > 32768) return new Response('Too large', { status: 413 });
+  if (request.method !== 'POST') return new Response('POST only', { status: 405, headers: { allow: 'POST' } });
+  // Refuse big bodies before reading them, then cap what is read (bytes, not characters).
+  const LIMIT = 32768;
+  if (Number(request.headers.get('content-length') || 0) > LIMIT) return new Response('Too large', { status: 413 });
+  const buf = await request.arrayBuffer();
+  if (buf.byteLength > LIMIT) return new Response('Too large', { status: 413 });
+  const body = new TextDecoder().decode(buf);
+  // Reports come from anyone: log short strings only, and drop query strings from page URLs.
+  const short = (v, n = 200) => String(v || '').slice(0, n);
   try {
     const data = JSON.parse(body);
-    for (const item of Array.isArray(data) ? data : [data]) {
-      const r = item['csp-report'] || item.body || {};
-      const blocked = r['blocked-uri'] || r.blockedURL || '';
+    for (const item of (Array.isArray(data) ? data : [data]).slice(0, 20)) {
+      const r = (item && (item['csp-report'] || item.body)) || {};
+      const blocked = short(r['blocked-uri'] || r.blockedURL);
       if (/^(chrome|moz|safari|safari-web)-extension:/.test(blocked)) continue;
-      console.log(JSON.stringify({ csp: r['effective-directive'] || r.effectiveDirective || r['violated-directive'], blocked, page: r['document-uri'] || r.documentURL }));
+      const page = short(r['document-uri'] || r.documentURL).split('?')[0];
+      console.log(JSON.stringify({ csp: short(r['effective-directive'] || r.effectiveDirective || r['violated-directive'], 60), blocked, page }));
     }
   } catch {
     // not JSON: ignore

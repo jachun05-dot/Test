@@ -798,7 +798,7 @@ ws({
   grades: [4, 5, 6], std: ['4.NF.B.3'],
   gen: 'fracToImproper', params: { level: 5 }, controls: ['level'], format: 'horizontal', count: 24, counts: [12, 16, 24, 32],
   intro: 'Turning a mixed number into an improper fraction is a key step before multiplying or dividing mixed numbers. For 2 3/4, multiply 2 by 4 and add 3 to get 11/4. Choose a grade 4, 5 or 6 level to match your class.',
-  onSheet: 'Mixed numbers in simplest form. The grade 4 level uses denominators up to 6 and whole numbers up to 5, grade 5 uses denominators up to 12, and grade 6 uses denominators up to 20 and whole numbers up to 12.',
+  onSheet: 'Mixed numbers in simplest form. The grade 4 level uses denominators up to 6 and whole numbers up to 5, grade 5 uses denominators up to 12 and whole numbers up to 9, and grade 6 uses denominators up to 20 and whole numbers up to 12.',
   tips: [
     'Ask "How many fourths are in 2 wholes?" before showing the shortcut.',
     'Check by converting the answer back into a mixed number.',
@@ -1502,7 +1502,7 @@ ws({
 });
 ws({
   ...UK, slug: 'maths/multiplication-tables-check', group: 'Times tables, multiplication and division', card: 'Times tables check practice',
-  title: 'Multiplication Tables Check Practice Sheets', sheet: 'Times Tables Check Practice', instr: 'Answer all 25 questions. In the real check you get 6 seconds for each one.',
+  title: 'Multiplication Tables Check Practice Sheets', sheet: 'Times Tables Check Practice', instr: 'Answer every question. In the real check you get 6 seconds for each one.',
   years: [4], nc: 'Year 4: recall multiplication and division facts for multiplication tables up to 12 × 12. Pupils in England take the multiplication tables check in Year 4.',
   gen: 'mul', params: { tables: range(2, 12), from: 2, upTo: 12 }, format: 'horizontal', formats: ['horizontal'], count: 25, counts: [25, 50],
   intro: 'Year 4 pupils in England take the multiplication tables check (MTC) every June: 25 times tables questions on screen, with 6 seconds to answer each one. These printable sheets give the same 25-question practice on paper, with an answer key.',

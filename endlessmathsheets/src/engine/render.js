@@ -6,6 +6,9 @@ import { MINUS, TIMES } from './numbers.js';
 import { THEMES, svgIcon } from './themes.js';
 import { BACKGROUNDS } from './backgrounds.js';
 
+// Only the listed borders, never an inherited property such as "constructor".
+const bgFor = (id) => (typeof id === 'string' && Object.hasOwn(BACKGROUNDS, id) ? BACKGROUNDS[id] : null);
+
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ESC[c]);
 const r2 = (n) => Math.round(n * 100) / 100;
@@ -89,16 +92,23 @@ export function toLine(p) {
   return [];
 }
 
+// Measured up to four times per problem per render (layout, widths, sheet, key):
+// keep the result per problem object. Callers only read it.
+const vGridCache = new WeakMap();
 function vGrid(p) {
+  let g = vGridCache.get(p);
+  if (g) return g;
   const parts = [...p.nums, p.ans].map((s) => {
     const [i, f = ''] = s.split('.');
     return { i, f, point: s.includes('.') };
   });
-  return {
+  g = {
     parts,
     intLen: Math.max(...parts.map((x) => x.i.length)),
     fracLen: Math.max(...parts.map((x) => x.f.length)),
   };
+  vGridCache.set(p, g);
+  return g;
 }
 
 function kindOf(p, format) {
@@ -151,7 +161,7 @@ const ART = 10.2; // picture row on holiday sheets
 // Sheet padding in cqw. A background picture pushes everything inside its empty middle.
 export function sheetPads(o = {}) {
   const ratio = (PAPERS[o.paper] || PAPERS.letter).ratio;
-  const bg = BACKGROUNDS[o.bg];
+  const bg = bgFor(o.bg);
   if (!bg) return { t: PAD_TOP, r: PAD_X, b: PAD_BOTTOM, l: PAD_X };
   const i = bg.inset;
   return {
@@ -165,7 +175,7 @@ export function sheetPads(o = {}) {
 export function planLayout(problems, format, o = {}) {
   const ratio = (PAPERS[o.paper] || PAPERS.letter).ratio;
   const pad = sheetPads(o);
-  const themed = o.theme && !BACKGROUNDS[o.bg];
+  const themed = o.theme && !bgFor(o.bg);
   const gridW = 100 - pad.l - pad.r;
   const gridH = 100 / ratio - pad.t - pad.b - (o.showName === false ? 0 : HEAD_NAME) - HEAD_REST - FOOT - (themed ? ART : 0);
   const bw = o.bw ?? sheetBlankWidth(problems, format);
@@ -279,6 +289,10 @@ const CLOCK_FACE = (() => {
   );
 })();
 
+// Put before the sheets whenever they contain clocks. It sits outside every
+// .sheet, so showing only the worksheet or only the key never hides it.
+const CLOCK_DEFS = `<svg class="ck-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><g id="ck-face">${CLOCK_FACE}</g></defs></svg>`;
+
 function hand(angleDeg, len) {
   const a = (angleDeg * Math.PI) / 180;
   return `M100 100L${f1(100 + len * Math.sin(a))} ${f1(100 - len * Math.cos(a))}`;
@@ -293,7 +307,8 @@ function renderClock(p, key) {
       `<g class="${cls}"><path d="${hand(((p.h % 12) + p.m / 60) * 30, 38)}" class="ck-hh"/>` +
       `<path d="${hand(p.m * 6, 55)}" class="ck-mh"/></g>`;
   }
-  const svg = `<svg viewBox="0 0 200 200" class="ckf" aria-hidden="true">${CLOCK_FACE}${hands}<circle cx="100" cy="100" r="5" class="ck-c"/></svg>`;
+  // The face is defined once per set of sheets (CLOCK_DEFS) and reused here.
+  const svg = `<svg viewBox="0 0 200 200" class="ckf" aria-hidden="true"><use href="#ck-face"/>${hands}<circle cx="100" cy="100" r="5" class="ck-c"/></svg>`;
   let label;
   if (p.mode === 'read') {
     label = key
@@ -358,7 +373,7 @@ export function renderSheets(problems, o) {
     // Holiday sheets get a frame, an icon by the title and a row of pictures in the footer.
     // Classes go on .sh-in so the <section class="sheet"> markup stays the same for every sheet.
     // A background picture replaces the holiday frame and pictures.
-    const bg = BACKGROUNDS[o.bg];
+    const bg = bgFor(o.bg);
     const theme = bg ? null : THEMES[o.theme];
     const inCls = `sh-in${theme ? ` th th-${o.theme}` : ''}${o.uk ? ' sh-uk' : ''}`;
     const padStyle = bg ? ` style="padding:${pad.t}cqw ${pad.r}cqw ${pad.b}cqw ${pad.l}cqw"` : '';
@@ -376,7 +391,8 @@ export function renderSheets(problems, o) {
       '</div></section>'
     );
   };
-  const html = pages.map((l, i) => sheet(l, i, false)).join('') + pages.map((l, i) => sheet(l, i, true)).join('');
+  const defs = problems.some((p) => p.type === 'clock') ? CLOCK_DEFS : '';
+  const html = defs + pages.map((l, i) => sheet(l, i, false)).join('') + pages.map((l, i) => sheet(l, i, true)).join('');
   return { html, plan, pages: total };
 }
 

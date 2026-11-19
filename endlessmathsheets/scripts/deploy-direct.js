@@ -56,7 +56,8 @@ function fetchLive(path) {
 
 function wrangler(args) {
   // On Windows npx is a .cmd script, which Node only starts through a shell.
-  const all = ['--yes', 'wrangler@4', 'deploy', ...args];
+  // Pinned: the deploy runs with the token, so use a known version (bump deliberately).
+  const all = ['--yes', 'wrangler@4.165.0', 'deploy', ...args];
   if (process.platform === 'win32') {
     // cmd.exe cannot quote these safely; deploy flags and paths never need them.
     const bad = all.find((a) => /["%^&|<>]/.test(a));

@@ -38,4 +38,8 @@ test('an unknown background is ignored', () => {
   const a = makeWorksheet(cfg, { seed: 7, count: 20, format: 'vertical' });
   const b = makeWorksheet(cfg, { seed: 7, count: 20, format: 'vertical', bg: 'nope' });
   assert.equal(a.html, b.html);
+  // inherited properties are not backgrounds either
+  for (const bg of ['constructor', 'toString', '__proto__']) {
+    assert.equal(makeWorksheet(cfg, { seed: 7, count: 20, format: 'vertical', bg }).html, a.html, bg);
+  }
 });

@@ -95,12 +95,13 @@ function initMaker(root, cfg) {
     if (s !== null) state.seed = s;
   }
   if (q.has('n') && cfg.counts.includes(Number(q.get('n')))) state.count = Number(q.get('n'));
-  if (q.has('f') && FORMAT_FROM_CODE[q.get('f')]) state.format = FORMAT_FROM_CODE[q.get('f')];
+  if (q.has('f') && Object.hasOwn(FORMAT_FROM_CODE, q.get('f'))) state.format = FORMAT_FROM_CODE[q.get('f')];
   if (q.has('t')) state.title = q.get('t').slice(0, 60);
   if (q.get('k') === '0') state.key = false;
   if (q.get('nm') === '0') state.name = false;
   if (q.get('p') === 'a4' || q.get('p') === 'letter') state.paper = q.get('p');
-  if (BACKGROUNDS[q.get('bg')]) state.bg = q.get('bg');
+  // Own keys only: ?bg=constructor must not match an inherited property.
+  if (Object.hasOwn(BACKGROUNDS, q.get('bg') || '')) state.bg = q.get('bg');
   for (const c of cfg.controls) {
     if (!q.has(c.id)) continue;
     const allowed = c.options.map(([v]) => String(v));
@@ -141,7 +142,7 @@ function initMaker(root, cfg) {
     state.key = form.elements.key.checked;
     state.name = form.elements.name.checked;
     state.paper = form.elements.paper.value;
-    state.bg = form.elements.bg && BACKGROUNDS[form.elements.bg.value] ? form.elements.bg.value : '';
+    state.bg = form.elements.bg && Object.hasOwn(BACKGROUNDS, form.elements.bg.value) ? form.elements.bg.value : '';
     for (const c of cfg.controls) {
       if (c.type === 'chips') {
         const boxes = [...form.querySelectorAll(`input[name="${c.id}"]`)];

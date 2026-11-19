@@ -898,7 +898,7 @@ ${h2('Why subtraction feels harder')}
 <p>The Common Core expectations match addition: fluency within 5 in kindergarten (K.OA.A.5), within 10 in 1st grade (1.OA.C.6), and all facts within 20 from memory by the end of 2nd grade (2.OA.B.2).</p>
 
 ${h2('Think addition')}
-<p>For 13 − 8, ask "8 plus what makes 13?" A child who knows 8 + 5 = 13 has the answer: 5. This is the most reliable strategy because it reuses facts the child already knows. Practise it by saying the related addition fact out loud before writing each subtraction answer.</p>
+<p>For 13 − 8, ask "8 plus what makes 13?" A child who knows 8 + 5 = 13 has the answer: 5. This is the most reliable strategy because it reuses facts the child already knows. Practice it by saying the related addition fact out loud before writing each subtraction answer.</p>
 
 ${h2('Counting back and counting up')}
 <p>Counting back works for taking away 1, 2 or 3: 9 − 2 is "8, 7", so 7. The classic mistake is counting the starting number: for 12 − 3, a child says "12, 11, 10" and writes 10. Teach children to count the jumps, not the numbers: start at 12 and jump back three times, landing on 9.</p>
@@ -1186,7 +1186,7 @@ ${h2('Rules for 0 and 1')}
 </ul>
 
 ${h2('First remainders')}
-<p>When a number can't be shared equally, there's a remainder. For 29 ÷ 4, find the biggest multiple of 4 that isn't more than 29: 4 × 7 = 28. That leaves 29 − 28 = 1, so 29 ÷ 4 = 7 R1. The remainder must always be less than the number you divided by; if it isn't, the answer was too small. Our ${a('division/with-remainders', 'division with remainders worksheet')} practises exactly this step, which is also the heart of long division.</p>
+<p>When a number can't be shared equally, there's a remainder. For 29 ÷ 4, find the biggest multiple of 4 that isn't more than 29: 4 × 7 = 28. That leaves 29 − 28 = 1, so 29 ÷ 4 = 7 R1. The remainder must always be less than the number you divided by; if it isn't, the answer was too small. Our ${a('division/with-remainders', 'division with remainders worksheet')} practices exactly this step, which is also the heart of long division.</p>
 
 ${h2('Word problems')}
 <p>Division word problems are easier when children decide first whether they are sharing or grouping:</p>
@@ -1198,7 +1198,7 @@ ${h2('Word problems')}
 
 ${h2('Practice tips')}
 <ul>
-<li>Practise division facts alongside the matching times table, not weeks later.</li>
+<li>Practice division facts alongside the matching times table, not weeks later.</li>
 <li>Use word problems that switch between sharing and grouping.</li>
 <li>Once children are accurate, the ${a('division/100-facts-timed-test', 'division timed test')} shows which facts are automatic.</li>
 </ul>
@@ -1244,7 +1244,7 @@ ${h2('Tracking progress')}
 ${h2('Building fluency between tests')}
 <ul>
 <li>Teach strategies first: counting on, doubles and making ten for addition; doubling and "times 10 minus one group" for multiplication.</li>
-<li>Practise a little every day. Ten minutes daily is better than an hour once a week.</li>
+<li>Practice a little every day. Ten minutes daily is better than an hour once a week.</li>
 <li>Mix in games, flash cards and quick oral quizzes.</li>
 <li>Keep reviewing old facts while learning new ones.</li>
 </ul>
@@ -1266,7 +1266,7 @@ const practiceAtHome = {
   body: ({ h2, a }) => `
 ${h2('Start with the right level')}
 <p>The most common reason home practice goes badly is a worksheet that's too hard. Practice should feel like something a child can mostly do on their own: aim for a sheet where they get about 8 or 9 out of 10 right. If they get fewer than 7, step back to an easier sheet; if every answer is instant, move on.</p>
-<p>Our grade pages, from ${a('kindergarten-math-worksheets', 'kindergarten')} to ${a('5th-grade-math-worksheets', '5th grade')}, list the skills for each year. If you're unsure, ask your child's teacher what the class is working on this month and pick the matching sheet.</p>
+<p>Our grade pages, from ${a('kindergarten-math-worksheets', 'kindergarten')} to ${a('7th-grade-math-worksheets', '7th grade')}, list the skills for each year. If you're unsure, ask your child's teacher what the class is working on this month and pick the matching sheet.</p>
 
 ${h2('A 15-minute routine')}
 <ol>
@@ -1277,10 +1277,10 @@ ${h2('A 15-minute routine')}
 <p>Short and regular works better than long and occasional. Fifteen minutes four times a week does more than an hour on Sunday.</p>
 
 ${h2('How to mark together')}
-<p>When an answer is wrong, ask your child to explain how they got it. Often they find the mistake themselves while explaining, which is worth far more than being told. If the same mistake shows up several times, that's the thing to practise next. Our ${a('guides', 'teaching guides')} describe the usual methods and the most common mistakes for each topic.</p>
+<p>When an answer is wrong, ask your child to explain how they got it. Often they find the mistake themselves while explaining, which is worth far more than being told. If the same mistake shows up several times, that's the thing to practice next. Our ${a('guides', 'teaching guides')} describe the usual methods and the most common mistakes for each topic.</p>
 
 ${h2('Praise the thinking')}
-<p>Praise strategies and effort rather than speed or "being smart": "You made a ten first, that was clever" helps more than "You're so good at math". Children who believe they can improve by practising are more willing to try hard problems.</p>
+<p>Praise strategies and effort rather than speed or "being smart": "You made a ten first, that was clever" helps more than "You're so good at math". Children who believe they can improve by practicing are more willing to try hard problems.</p>
 
 ${h2('When practice becomes a battle')}
 <ul>
@@ -1294,7 +1294,7 @@ ${h2('Homework and school methods')}
 <p>Schools often teach methods that look different from what parents learned, such as making ten, partial products or the area model. They lead to the same answers, and they're designed to build understanding first. If a method is unfamiliar, the matching guide explains it, or ask the teacher how they'd like you to help.</p>
 
 ${h2('Holidays and summer')}
-<p>A few short sessions a week during long breaks helps children keep skills fresh. Our seasonal sheets for Thanksgiving and Christmas practise the usual skills with pictures to color afterwards, which makes them an easy sell in December.</p>
+<p>A few short sessions a week during long breaks helps children keep skills fresh. Our seasonal sheets for Thanksgiving and Christmas practice the usual skills with pictures to color afterwards, which makes them an easy sell in December.</p>
 `,
 };
 

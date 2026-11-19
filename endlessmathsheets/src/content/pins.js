@@ -153,7 +153,7 @@ export const PINS = [
     'multiplication tables check, MTC practice, year 4 maths, times tables, ks2 maths'),
   p('maths/short-division', 'Short Division Worksheets', 'The bus stop method, with remainders',
     'Short Division (Bus Stop Method) Worksheets – Year 5, Free A4',
-    'Free bus stop method worksheets for Year 5 short division: numbers up to 4 digits divided by a one-digit number, with remainders. A4 paper, UK layout and an answer key on its own page.',
+    'Free bus stop method worksheets for Year 5 short division: 4-digit numbers divided by a one-digit number, some with remainders. A4 paper, UK layout and an answer key on its own page.',
     'bus stop method, short division, year 5 maths, division worksheets, ks2 maths'),
   p('maths/column-addition-3-digit', 'Column Addition Worksheets', '3-digit numbers, with exchanging',
     'Column Addition Worksheets for Year 3 – Free Printable Maths (A4)',
@@ -161,6 +161,6 @@ export const PINS = [
     'column addition, year 3 maths, ks2 maths worksheets, maths worksheets uk, addition with exchanging'),
   p('maths/number-bonds-to-10', 'Number Bonds to 10 Worksheets', 'Fill in the missing number',
     'Number Bonds to 10 Worksheets – Year 1 Maths (Free Printable)',
-    'Free number bonds to 10 worksheets for Year 1 and Reception. Children fill in the missing number in facts like 3 + ? = 10. A4 paper, a new sheet every click, and an answer key on its own page.',
+    'Free number bonds to 10 worksheets for Year 1, and for Year 2 review. Children fill in the missing number in facts like 3 + ? = 10. A4 paper, a new sheet every click, and an answer key on its own page.',
     'number bonds to 10, number bonds, year 1 maths, ks1 maths, reception maths'),
 ];
