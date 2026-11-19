@@ -67,6 +67,23 @@
    - 핀 6개: `scripts/bg-pins.js`(`CHROME_PATH`를 지정해 실행). 핀 목록에 "겨울·100일·밸런타인 핀 6개"로 넣었다. 문구는 Gemini가 초안을 쓰고 매니저가 학습지 사실과 대조했다.
    - 다음 후보: 성 패트릭(3월), 봄(4월).
 
+## 11/19 소스 리뷰·최적화 (커밋 b1b999d, 배포 b476ef04)
+
+- **성능(폰, CPU 4배 느리게, 3회 중앙값):**
+  - 학습지 페이지: LCP 1184→1056ms, TBT 185→123ms, 새 문제 클릭 97→59ms
+  - 시계 페이지: TBT 236→144ms, HTML 65→27KB
+  - CLS는 모두 0이다.
+  - 측정 스크립트는 스크래치의 `pw/perf.mjs`이고, 결과는 `perf-before.json`과 `perf-final.json`이다.
+- **시계:** 숫자판은 `CLOCK_DEFS`(render.js)에 한 번만 두고 각 시계는 `<use href="#ck-face">`로 쓴다. 가이드의 `clockSvg`는 인라인 그대로다.
+- **엔진 모듈:** `ENGINE_MODULES`(pages.js)로 modulepreload 한다. 엔진 파일을 추가하면 `tests/preload.test.js`가 실패하니 목록에 넣는다.
+- **가이드 차트:** `src/static/charts/*.webp`(840px)를 쓴다. 원본 JPG는 /pins/에 있다.
+- **lastmod:** `contentHash`(build.js)로 계산한다. 제목·설명·`<main>`만 비교한다.
+- **테스트:** 25개(배경 상속 키 테스트 포함).
+- **하지 않기로 한 것(근거 있음):**
+  - 폰트 preload와 font-display 변경, 인라인 details 스크립트 제거: 11월 CLS 비상 때 넣은 장치라 유지한다.
+  - 정적 자산 헤더 축소: HPACK 때문에 이득이 작다.
+  - :has() 제거, 다크모드 변수 중복 정리: 이득이 수백 바이트뿐이다.
+
 ## 배포 방법
 
 ```
