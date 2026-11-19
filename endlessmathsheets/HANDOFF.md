@@ -93,6 +93,18 @@
   - TPT: Basic은 일회 $29, 판매가의 55%, 자료당 $0.30. Exclusive는 연 $59.95, 77.5%(TPT 독점 판매 조건).
   - Amazon Associates: 신청 후 180일 안에 판매 3건이 있어야 심사한다. 거절되면 재가입할 수 없다.
 
+## 유입 늘리기 (11/19)
+
+- **IndexNow:**
+  - 키 파일은 `/<site.indexNowKey>.txt`다.
+  - `deploy-direct.js`가 배포 뒤 `scripts/indexnow.js`를 자동으로 부른다. `indexnow-sent.json`과 비교해 내용이 바뀐 페이지만 보낸다(10초 제한, 실패해도 배포는 성공).
+  - 첫 전송은 203쪽, 200 OK였다. 키 파일을 올린 직후에는 403 SiteVerificationNotCompleted가 나왔고, 몇 분 뒤 다시 보내니 성공했다.
+  - 배포 뒤 `indexnow-sent.json`이 바뀌면 커밋한다.
+- **Pinterest:** 가이드는 `og:type=article`이다(article 리치 핀용). 학습지는 website 그대로다.
+- **계획과 사용자 안내:** `C:\Users\kille\Documents\test-work\growth-plan.md`
+  - Bing 가져오기, 보드 10개, 정직한 커뮤니티 글 초안이 있다.
+  - 커뮤니티 글은 교사·학부모 행세를 하지 않고 "제가 만들었다"고 밝힌다.
+
 ## AI 구독료(월 30~50만 원) 넘기기 — 우리 자산 수익화 후보 (11/19)
 
 공식 원문 확인(11/19):
