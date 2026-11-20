@@ -23,6 +23,18 @@ export const BG_PINS = [
   { slug: 'subtraction/2-digit-with-regrouping', bg: 'winter-watercolor', file: 'bg-winter-subtraction.jpg', color: '#5b63b7', title: 'Winter Subtraction With Regrouping', sub: 'Snowflake 2-digit subtraction sheets for January', sticker: 'Answer<br>key<br>included' },
   { slug: 'addition/within-20', bg: 'valentine-coloring', file: 'bg-valentine-addition-coloring.jpg', color: '#c2417a', title: "Valentine's Day Addition Coloring Worksheets", sub: 'Facts within 20 with a heart border to color', sticker: 'Color<br>the<br>border!' },
   { slug: 'division/facts', bg: 'valentine-hearts', file: 'bg-valentine-division.jpg', color: '#b4232c', title: "Valentine's Day Division Worksheets", sub: 'Division facts with a heart garland', sticker: 'Answer<br>key<br>included' },
+  // 2026-11-20: more Christmas (multiplication first: seasonal multiplication pins got the most clicks) and winter
+  { slug: 'christmas-math-worksheets/multiplication', bg: 'christmas-watercolor', file: 'bg-christmas-multiplication-watercolor.jpg', color: '#1d6b4a', title: 'Christmas Multiplication Worksheets 3rd Grade', sub: 'Printable times tables practice with answer keys', sticker: 'Answer<br>key<br>included' },
+  { slug: 'multiplication/100-facts-timed-test', bg: 'christmas-lights', file: 'bg-christmas-100-multiplication.jpg', color: '#b4232c', title: 'Christmas Multiplication Timed Test: 100 Facts', sub: 'A one-page fact fluency check for December', sticker: 'Answer<br>key<br>included' },
+  { slug: 'christmas-math-worksheets/division', bg: 'christmas-coloring', file: 'bg-christmas-division-coloring.jpg', color: '#5a2ca8', title: 'Christmas Division Worksheets 3rd & 4th Grade', sub: 'Division facts with a border to color', sticker: 'Color<br>the<br>border!' },
+  { slug: 'division/facts', bg: 'winter-watercolor', file: 'bg-winter-division.jpg', color: '#2b5ea7', title: 'Winter Division Facts Worksheets 3rd Grade', sub: 'Snowflake division practice for January', sticker: 'Answer<br>key<br>included' },
+  { slug: 'addition/2-digit-with-regrouping', bg: 'winter-coloring', file: 'bg-winter-addition-regrouping.jpg', color: '#127c8c', title: 'Winter Addition With Regrouping, 2nd Grade', sub: 'Two-digit sums with a snowman border to color', sticker: 'Color<br>the<br>border!' },
+  // 2026-11-20: Thanksgiving (last week before 11/26) and New Year (January return from break)
+  { slug: 'thanksgiving-math-worksheets/multiplication', bg: 'thanksgiving-coloring', file: 'bg-thanksgiving-multiplication-coloring.jpg', color: '#b45309', title: 'Thanksgiving Multiplication Worksheets 3rd Grade', sub: 'Times tables practice with a turkey border to color', sticker: 'Color<br>the<br>border!' },
+  { slug: 'thanksgiving-math-worksheets/2-digit-addition-and-subtraction', bg: 'thanksgiving-leaves', file: 'bg-thanksgiving-2-digit.jpg', color: '#9a3412', title: 'Thanksgiving 2-Digit Addition and Subtraction', sub: 'Mixed practice for 2nd grade, answer key included', sticker: 'Answer<br>key<br>included' },
+  { slug: 'multiplication/100-facts-timed-test', bg: 'thanksgiving-leaves', file: 'bg-thanksgiving-100-multiplication.jpg', color: '#7c4a1e', title: 'Thanksgiving Multiplication Timed Test: 100 Facts', sub: 'A fall fact fluency check for 3rd and 4th grade', sticker: 'Answer<br>key<br>included' },
+  { slug: 'multiplication/2-digit-by-2-digit', bg: 'new-year-confetti', file: 'bg-new-year-2-digit-multiplication.jpg', color: '#1e3a8a', title: 'New Year Math: 2-Digit Multiplication, 4th Grade', sub: 'January review with partial products and answer keys', sticker: 'Answer<br>key<br>included' },
+  { slug: 'mixed-operations/all-four-operations', bg: 'new-year-confetti', file: 'bg-new-year-mixed-review.jpg', color: '#0f766e', title: 'New Year Math Review: All Four Operations', sub: 'A back-from-break warm-up for 3rd and 4th grade', sticker: 'Answer<br>key<br>included' },
   { slug: 'addition/100-facts-timed-test', bg: '100th-day-coloring', file: 'bg-100th-day-addition.jpg', color: '#d98a0b', title: '100th Day of School: 100 Addition Facts', sub: '100 problems for the 100th day, with a border to color', sticker: 'Color<br>the<br>border!' },
   { slug: 'multiplication/100-facts-timed-test', bg: '100th-day-balloons', file: 'bg-100th-day-multiplication.jpg', color: '#127c8c', title: '100th Day of School: 100 Multiplication Facts', sub: 'A 100-problem timed test with balloons and bunting', sticker: 'Answer<br>key<br>included' },
 ];
@@ -79,6 +91,10 @@ async function main() {
   const page = await browser.newPage({ viewport: { width: 1000, height: 1500 } });
   await mkdir(OUT, { recursive: true });
   for (let i = 0; i < BG_PINS.length; i++) {
+    // Pins already drawn (and maybe already on Pinterest) stay as they are unless --force.
+    if (!process.argv.includes('--force')) {
+      try { await stat(join(OUT, BG_PINS[i].file)); continue; } catch { /* not drawn yet */ }
+    }
     await page.goto(`http://localhost:${server.address().port}/_bgpin/${i}`, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: join(OUT, BG_PINS[i].file), type: 'jpeg', quality: 88 });

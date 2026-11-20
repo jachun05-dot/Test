@@ -4,6 +4,18 @@
 // The picture only goes on the worksheet pages, never on the answer key.
 // `season` groups the options in the menu, in the order they first appear here.
 export const BACKGROUNDS = {
+  'thanksgiving-coloring': {
+    season: 'Thanksgiving',
+    label: 'Turkeys and pumpkins to color in',
+    src: '/backgrounds/thanksgiving-coloring.webp',
+    inset: { t: 0.231, b: 0.238, l: 0.175, r: 0.175 },
+  },
+  'thanksgiving-leaves': {
+    season: 'Thanksgiving',
+    label: 'Autumn leaves and pumpkins',
+    src: '/backgrounds/thanksgiving-leaves.webp',
+    inset: { t: 0.131, b: 0.244, l: 0.108, r: 0.108 },
+  },
   'christmas-coloring': {
     season: 'Christmas',
     label: 'Christmas border to color in',
@@ -33,6 +45,12 @@ export const BACKGROUNDS = {
     label: 'Snowflakes (watercolor)',
     src: '/backgrounds/winter-watercolor.webp',
     inset: { t: 0.075, b: 0.081, l: 0.1, r: 0.1 },
+  },
+  'new-year-confetti': {
+    season: 'New Year',
+    label: 'Confetti and balloons',
+    src: '/backgrounds/new-year-confetti.webp',
+    inset: { t: 0.113, b: 0.156, l: 0.125, r: 0.125 },
   },
   'valentine-coloring': {
     season: "Valentine's Day",
