@@ -151,7 +151,8 @@ async function main() {
 export function contentHash(html) {
   const title = (html.match(/<title>[\s\S]*?<\/title>/) || [''])[0];
   const desc = (html.match(/<meta name="description"[^>]*>/) || [''])[0];
-  const main = (html.match(/<main[\s\S]*<\/main>/) || [html])[0];
+  // The options form (menus such as Background) is not content: leave it out.
+  const main = (html.match(/<main[\s\S]*<\/main>/) || [html])[0].replace(/<form id="opts"[\s\S]*?<\/form>/g, '');
   return createHash('sha256').update(`${title}\n${desc}\n${main}`.replace(/\?v=[0-9a-f]+/g, '')).digest('hex').slice(0, 16);
 }
 
