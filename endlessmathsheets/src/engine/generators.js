@@ -7,7 +7,7 @@
 // Every problem has a `key` used to avoid repeats on the same sheet.
 
 import { gcd, lcm, carryCount, borrowCount, fmtInt, fmtDec, MINUS, TIMES, DIVIDE } from './numbers.js';
-import { N, O, X, P, S, F, B, U } from './tokens.js';
+import { N, O, X, P, S, F, B, U, V, K, G } from './tokens.js';
 
 const span = ([lo, hi]) => hi - lo + 1;
 const inRange = (v, r) => !r || (v >= r[0] && v <= r[1]);
@@ -669,7 +669,59 @@ function genPowers(rng, p, count) {
   return drawPool(pool, count, rng);
 }
 
+// One-step equations (6.EE.B.7): x + a = b, a + x = b, x − a = b, ax = b, x ÷ a = b.
+// The solution is a whole number; the answer blank sits after the equation as "x = ▢".
+// p.ops: 'all' | 'addsub' | 'muldiv'. p.max: largest number in an addition or subtraction equation.
+const EQ_FORMS = { addsub: ['xa', 'ax', 'sub'], muldiv: ['mul', 'div'] };
+function genEquation(rng, p, count) {
+  const forms = p.ops === 'addsub' ? EQ_FORMS.addsub : p.ops === 'muldiv' ? EQ_FORMS.muldiv : [...EQ_FORMS.addsub, ...EQ_FORMS.muldiv];
+  const max = p.max || 50;
+  return collect(count, () => {
+    const form = rng.pick(forms);
+    const v = rng.pick(['x', 'x', 'x', 'y', 'n', 'm']);
+    let left, x, a, b;
+    if (form === 'xa' || form === 'ax') {
+      x = rng.int(1, max - 1); a = rng.int(1, max - x); b = x + a;
+      left = form === 'xa' ? [V(v), O('+'), N(a)] : [N(a), O('+'), V(v)];
+    } else if (form === 'sub') {
+      a = rng.int(1, max - 1); b = rng.int(1, max - a); x = a + b;
+      left = [V(v), O(MINUS), N(a)];
+    } else if (form === 'mul') {
+      a = rng.int(2, 12); x = rng.int(1, 12); b = a * x;
+      left = [V(v, a)];
+    } else {
+      a = rng.int(2, 12); b = rng.int(1, 12); x = a * b;
+      left = [V(v), O(DIVIDE), N(a)];
+    }
+    return { type: 'line', parts: [...left, O('='), N(b), G(), V(v), O('='), B(N(x))], key: `${form}${a}=${b}` };
+  });
+}
+
+// Skip counting (1.NBT.A.1, 2.NBT.A.2): six numbers counting by one step, two of them blank.
+// The first two numbers are always shown so the step can be seen.
+// p.by: a step, or 'mix' (2s, 5s and 10s). p.back: sometimes count backwards.
+const SKIP_LIMIT = { 2: 100, 3: 60, 4: 80, 5: 100, 10: 200, 25: 300, 100: 1000 };
+function genSkip(rng, p, count) {
+  const steps = p.by === 'mix' || !p.by ? [2, 5, 10] : [Number(p.by)];
+  return collect(count, () => {
+    const s = rng.pick(steps);
+    const limit = SKIP_LIMIT[s] || s * 20;
+    const k = rng.int(0, limit / s - 5);
+    let seq = Array.from({ length: 6 }, (_, i) => (k + i) * s);
+    if (p.back && rng.chance(0.3)) seq = seq.reverse();
+    const blanks = rng.shuffle([2, 3, 4, 5]).slice(0, 2);
+    const parts = [];
+    seq.forEach((n, i) => {
+      if (i) parts.push(K());
+      parts.push(blanks.includes(i) ? B(N(fmtInt(n, true))) : N(fmtInt(n, true)));
+    });
+    return { type: 'line', parts, key: `${seq.join(',')}|${blanks.sort().join('')}` };
+  });
+}
+
 export const GENERATORS = {
+  equation: { formats: ['horizontal'], generate: genEquation },
+  skip: { formats: ['horizontal'], generate: genSkip },
   add: { formats: ['vertical', 'horizontal'], generate: genAdd },
   sub: { formats: ['vertical', 'horizontal'], generate: genSub },
   mul: { formats: ['horizontal', 'vertical'], generate: genMul },

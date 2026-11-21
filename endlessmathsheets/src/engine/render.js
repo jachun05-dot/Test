@@ -52,6 +52,9 @@ function tokW(t, bw = 0) {
     case 's': return strW(t.v) * 0.65;
     case 'f': return fracW(t);
     case 'b': return t.s === 'circle' ? blankW(t) : Math.max(blankW(t), bw);
+    case 'v': return strW(t.c || '') + 0.5;
+    case 'k': return 0.06; // the comma pulls back over the gap before it (.tk)
+    case 'g': return 1.1;
     default: return 0;
   }
 }
@@ -213,6 +216,9 @@ function tokHtml(t, key, bw = 0) {
     case 's': return `<sup class="ts">${esc(t.v)}</sup>`;
     case 'f': return fracHtml(t, key);
     case 'b': return blankHtml(t, key, false, bw);
+    case 'v': return `<span class="tn">${t.c ? esc(t.c) : ''}<i class="tv">${esc(t.v)}</i></span>`;
+    case 'k': return '<span class="tk">,</span>';
+    case 'g': return '<span class="tg"></span>';
     default: return '';
   }
 }

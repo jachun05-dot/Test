@@ -1,5 +1,5 @@
 // Topic hubs. `guide` paragraphs and `faq` appear on the hub page only.
-export const CATEGORIES = [
+const ALL_CATEGORIES = [
   {
     slug: 'addition',
     tile: 'addition/2-digit-with-regrouping',
@@ -259,8 +259,44 @@ export const CATEGORIES = [
       ['What does exchanging mean?', 'Exchanging is the UK word for regrouping or carrying: 10 ones are exchanged for 1 ten, or 1 ten for 10 ones when subtracting.'],
     ],
   },
+  // Drafts: built only with EMS_DRAFTS=1 (see worksheets.js).
+  {
+    draft: true,
+    slug: 'algebra',
+    tile: 'algebra/one-step-equations',
+    name: 'Algebra',
+    title: 'Algebra Worksheets',
+    lede: 'Solve equations with one variable, starting with one-step equations.',
+    groups: ['Equations'],
+    guide: [
+      'An equation is a balance: whatever is done to one side must be done to the other. To solve a one-step equation, undo the operation on the variable with its inverse. Subtraction undoes addition, and division undoes multiplication.',
+      'Checking is part of solving. Putting the answer back into the equation shows at once whether it makes both sides equal.',
+    ],
+    faq: [
+      ['What grade learns one-step equations?', 'Sixth grade, in the Common Core standard 6.EE.B.7. Many students meet simple missing-number sentences much earlier, which are the same idea without a letter.'],
+      ['What does 4x mean?', 'A number written right before a variable means multiplication: 4x is 4 times x.'],
+    ],
+  },
+  {
+    draft: true,
+    slug: 'counting',
+    tile: 'counting/skip-counting',
+    name: 'Counting',
+    title: 'Counting Worksheets',
+    lede: 'Skip counting by 2s, 3s, 4s, 5s, 10s, 25s and 100s.',
+    groups: ['Skip counting'],
+    guide: [
+      'Skip counting means counting forward by the same amount each time: 5, 10, 15, 20. First graders count by 10s, second graders by 5s, 10s and 100s, and counting by 2s, 3s and 4s prepares children for the times tables.',
+      'Students find the step by comparing two numbers next to each other, then keep adding it. A hundred chart makes the patterns easy to see.',
+    ],
+    faq: [
+      ['Why is skip counting important?', 'It is the first step toward multiplication. Counting by 5s six times lands on 30, which is 6 × 5.'],
+    ],
+  },
 ];
 
+const SHOW_DRAFTS = typeof process !== 'undefined' && process.env && process.env.EMS_DRAFTS === '1';
+export const CATEGORIES = SHOW_DRAFTS ? ALL_CATEGORIES : ALL_CATEGORIES.filter((c) => !c.draft);
 export const CATEGORY_BY_SLUG = Object.fromEntries(CATEGORIES.map((c) => [c.slug, c]));
 
 // Extra hub write-ups added after review (see MORE in categories-more.js).

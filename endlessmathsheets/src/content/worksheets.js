@@ -13,6 +13,8 @@ export const CONTROLS = {
   level: { id: 'level', label: 'Level', type: 'select', options: [[4, 'Grade 4 (easier)'], [5, 'Grade 5'], [6, 'Grade 6 (harder)']] },
   pairs: { id: 'pairs', label: 'Pairs', type: 'select', options: [['tens', 'Multiples of 10'], ['fives', 'Multiples of 5'], ['any', 'Any numbers']] },
   place: { id: 'place', label: 'Round to the', type: 'select', options: [['mixed', 'Mixed places'], ['whole', 'Whole number'], ['tenth', 'Tenth'], ['hundredth', 'Hundredth']] },
+  eqOps: { id: 'ops', label: 'Operations', type: 'select', options: [['all', 'All four'], ['addsub', 'Add and subtract'], ['muldiv', 'Multiply and divide']] },
+  skipBy: { id: 'by', label: 'Count by', type: 'select', options: [['mix', '2s, 5s and 10s'], [2, '2s'], [3, '3s'], [4, '4s'], [5, '5s'], [10, '10s'], [25, '25s'], [100, '100s']] },
 };
 
 export const FORMAT_LABELS = { vertical: 'Stacked', horizontal: 'In a row', longdiv: 'Long division', clock: 'Clock' };
@@ -1805,4 +1807,38 @@ ws({
   ],
 });
 
-export const WORKSHEETS = W;
+// ---------------- Drafts (new sections, not on the live site yet) ----------------
+// Built only with EMS_DRAFTS=1 (preview and tests). See DRAFTS in categories.js.
+
+ws({
+  draft: true,
+  slug: 'algebra/one-step-equations', cat: 'algebra', group: 'Equations', card: 'One-step equations',
+  title: 'One-Step Equations Worksheets', sheet: 'One-Step Equations', instr: 'Solve for the variable.',
+  grades: [6], std: ['6.EE.B.7'],
+  gen: 'equation', params: { ops: 'all', max: 50 }, controls: ['eqOps'], format: 'horizontal', count: 20, counts: [12, 20, 30],
+  intro: 'One-step equations are where arithmetic turns into algebra: x + 19 = 43 asks which number makes the sentence true. Each equation needs one inverse operation, so these sheets build the habit of undoing what was done to the variable.',
+  onSheet: `Equations of the forms x + a = b, a + x = b, x ${MINUS} a = b, ax = b and x ${DIVIDE} a = b, with whole-number solutions. The variable is usually x, sometimes y, n or m. Choose all four operations, addition and subtraction only, or multiplication and division only.`,
+  tips: [
+    'Ask students to say the inverse step out loud before writing: "subtract 19 from both sides".',
+    'Have them check each answer by putting it back into the equation: 24 + 19 = 43.',
+    'For 4x = 28, point out that 4x means 4 times x, so the inverse step is dividing by 4.',
+  ],
+});
+ws({
+  draft: true,
+  slug: 'counting/skip-counting', cat: 'counting', group: 'Skip counting', card: 'Skip counting',
+  title: 'Skip Counting Worksheets', sheet: 'Skip Counting', instr: 'Fill in the missing numbers.',
+  grades: [1, 2], std: ['1.NBT.A.1', '2.NBT.A.2'],
+  gen: 'skip', params: { by: 'mix', back: false }, controls: ['skipBy'], format: 'horizontal', count: 10, counts: [10, 20, 30],
+  intro: 'Skip counting by 2s, 5s and 10s is how children first see the patterns behind multiplication. Each row shows six numbers from a count with two of them missing, and the first two numbers are always given so the step is clear.',
+  onSheet: 'Rows of six numbers counting forward by the same step, with two missing. Counts by 2s and 5s go up to 100, 10s up to 200, 25s up to 300 and 100s up to 1,000. The default mixes 2s, 5s and 10s.',
+  tips: [
+    'Ask students to find the step first by comparing the first two numbers, then write it above the row.',
+    'Count each row out loud together before filling in the blanks.',
+    'Use the 5s and 10s rows alongside a hundred chart so students can see the columns line up.',
+  ],
+});
+
+// Drafts stay out of the live build unless EMS_DRAFTS=1.
+const SHOW_DRAFTS = typeof process !== 'undefined' && process.env && process.env.EMS_DRAFTS === '1';
+export const WORKSHEETS = SHOW_DRAFTS ? W : W.filter((w) => !w.draft);

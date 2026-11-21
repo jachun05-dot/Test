@@ -292,3 +292,45 @@ test('no worksheet ever shows NaN, undefined or an empty number', async () => {
   }
   assert.deepEqual(bad.slice(0, 5), []);
 });
+
+test('one-step equations: the answer makes the equation true, whole-number solutions', () => {
+  const val = (t, x) => (t.t === 'v' ? (t.c ? Number(t.c) * x : x) : Number(t.v));
+  for (const ops of ['all', 'addsub', 'muldiv']) {
+    for (let s = 1; s <= 40; s++) {
+      for (const p of GENERATORS.equation.generate(makeRng(s), { ops, max: 50 }, 20)) {
+        const g = p.parts.findIndex((t) => t.t === 'g');
+        const x = Number(p.parts[g + 3].a[0].v);
+        assert.ok(Number.isInteger(x) && x >= 0, p.key);
+        const [a, op, b, eq, c] = p.parts;
+        let left;
+        if (op.t === 'o' && op.v === '=') left = val(a, x); // ax = b
+        else if (op.v === '+') left = val(a, x) + val(b, x);
+        else if (op.v === MINUS) left = val(a, x) - val(b, x);
+        else if (op.v === DIVIDE) left = val(a, x) / val(b, x);
+        const right = op.v === '=' ? Number(b.v) : Number(c.v);
+        assert.equal(left, right, p.key);
+        if (ops === 'addsub') assert.ok(!p.parts.some((t) => t.v === DIVIDE || t.c), p.key);
+        if (ops === 'muldiv') assert.ok(!p.parts.some((t) => t.v === '+' || t.v === MINUS), p.key);
+        void eq;
+      }
+    }
+  }
+});
+
+test('skip counting: same step all along, first two shown, two blanks', () => {
+  for (const by of ['mix', 2, 3, 4, 5, 10, 25, 100]) {
+    for (let s = 1; s <= 30; s++) {
+      for (const p of GENERATORS.skip.generate(makeRng(s), { by, back: true }, 15)) {
+        const nums = p.parts.filter((t) => t.t !== 'k');
+        assert.equal(nums.length, 6);
+        const v = nums.map((t) => Number((t.t === 'b' ? t.a[0].v : t.v).replace(/,/g, '')));
+        const step = v[1] - v[0];
+        assert.ok((by === 'mix' ? [2, 5, 10] : [by]).includes(Math.abs(step)), `${by}: ${v}`);
+        for (let i = 2; i < 6; i++) assert.equal(v[i] - v[i - 1], step);
+        assert.ok(v.every((n) => n >= 0));
+        assert.ok(nums[0].t === 'n' && nums[1].t === 'n');
+        assert.equal(nums.filter((t) => t.t === 'b').length, 2);
+      }
+    }
+  }
+});

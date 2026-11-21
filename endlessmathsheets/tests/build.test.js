@@ -63,3 +63,8 @@ test('times-table glance never calls a fact known from its own table', () => {
     assert.equal(known + left, 12, `${n}s: known + new must be 12`);
   }
 });
+test('draft worksheets stay off the live build', () => {
+  assert.ok(!existsSync(join(DIST, 'algebra')), 'algebra/ built without EMS_DRAFTS');
+  assert.ok(!existsSync(join(DIST, 'counting')), 'counting/ built without EMS_DRAFTS');
+  assert.ok(!readFileSync(join(DIST, 'sitemap.xml'), 'utf8').includes('/algebra/'));
+});
