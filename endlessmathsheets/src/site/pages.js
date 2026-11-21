@@ -421,14 +421,20 @@ function guideChart(ctx, g) {
 function tableExtras(ws) {
   if (!ws.table) return '';
   const n = ws.table;
+  // Usual teaching order: 1s, 2s, 5s, 10s first, then 3s and 4s, then 6s to 9s.
+  // A fact is already known from another table the class has met (never from this one).
+  const from = [1, 10, ...(n > 2 ? [2] : []), ...(n > 2 && n !== 5 ? [5] : [])];
+  const isKnown = (k) => k !== n && (from.includes(k) || (n > 2 && k < n));
   const facts = Array.from({ length: 12 }, (_, i) => {
     const k = i + 1;
-    const known = [1, 2, 5, 10].includes(k) ? `same as ${k} × ${n}` : k < n ? `same as ${k} × ${n}` : '';
+    const known = isKnown(k) ? `same as ${k} × ${n}` : '';
     return `<li${known ? ' class="known"' : ''}><b>${n} × ${k} = ${n * k}</b>${known ? `<span>${known}</span>` : ''}</li>`;
   }).join('');
-  const newFacts = Array.from({ length: 12 }, (_, i) => i + 1).filter((k) => k >= n && ![1, 2, 5, 10].includes(k)).length;
+  const newFacts = Array.from({ length: 12 }, (_, i) => i + 1).filter((k) => !isKnown(k)).length;
+  const names = from.sort((a, b) => a - b).map((b) => `${b}s`);
+  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
   return `<h2>The ${n} times table at a glance</h2>
-<p>Facts in grey are ones students already know from the 1s, 2s, 5s and 10s, or from a smaller table (turned around). That leaves ${newFacts} new facts to learn in the ${n}s.</p>
+<p>Facts in grey are ones students already know from the ${list}${n > 2 ? ', or from a smaller table (turned around)' : ''}. That leaves ${newFacts} new facts to learn in the ${n}s.</p>
 <ul class="tt-glance">${facts}</ul>
 <h2>Mistakes to watch for</h2>
 <ul>${ws.mistakes.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>

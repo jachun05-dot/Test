@@ -50,3 +50,16 @@ test('site builds and every page is valid', () => {
   assert.equal((sitemap.match(/<loc>/g) || []).length, files.length, 'sitemap lists every page');
   assert.match(readFileSync(join(DIST, 'robots.txt'), 'utf8'), /Sitemap: https:\/\//);
 });
+
+test('times-table glance never calls a fact known from its own table', () => {
+  for (let n = 2; n <= 12; n++) {
+    const file = join(DIST, 'multiplication', `${n}-times-table`, 'index.html');
+    if (!existsSync(file)) continue;
+    const html = readFileSync(file, 'utf8');
+    if (!html.includes('tt-glance')) continue;
+    assert.ok(!html.includes(`<span>same as ${n} × ${n}</span>`), `${n}s: ${n} × ${n} marked known`);
+    const known = (html.match(/<li class="known">/g) || []).length;
+    const left = Number((html.match(/That leaves (\d+) new facts/) || [])[1]);
+    assert.equal(known + left, 12, `${n}s: known + new must be 12`);
+  }
+});
