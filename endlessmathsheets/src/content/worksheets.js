@@ -429,7 +429,7 @@ const TABLE_NOTES = {
 };
 
 // More for some tables: the mistakes teachers actually see and a short warm-up.
-// Added a few tables at a time (6–9 on 2026-11-19, 2–5 on 2026-11-21); the page also lists the facts.
+// Added a few tables at a time (6–9 on 2026-11-19, the rest on 2026-11-21); the page also lists the facts.
 const TABLE_MORE = {
   2: {
     mistakes: [
@@ -494,6 +494,30 @@ const TABLE_MORE = {
       'Subtracting the wrong amount in 10 × n − n, such as 9 × 8 = 80 − 9 = 71. Take away 8, not 9: 72.',
     ],
     warmup: 'Say a number from 2 to 10; students answer with 10 times it, then take that number away: "6: 60, take 6 away, 54."',
+  },
+  10: {
+    mistakes: [
+      'Putting the zero in the wrong place, such as 10 × 7 = 107. The 7 moves one place left into the tens: 70.',
+      'Writing 10 × 12 = 102. Twelve tens are 120.',
+      'Mixing up 10 × 10 = 100 with 10 + 10 = 20 on a mixed sheet. Read the sign before answering.',
+    ],
+    warmup: 'Place value shuffle: write a number from 1 to 12 in a place value chart, then move each digit one place left and read the new number together ("8 ones become 8 tens: 80").',
+  },
+  11: {
+    mistakes: [
+      'Repeating the digits past 9, such as 11 × 10 = 1010 or 11 × 12 = 1212. The repeat pattern stops at 11 × 9; 11 × 12 = 110 + 22 = 132.',
+      'Writing 11 × 11 = 111. 11 × 10 = 110, and one more 11 makes 121.',
+      'Writing 11 × 8 = 81. Up to 11 × 9 both digits are the number being multiplied: 88.',
+    ],
+    warmup: 'Mirror numbers: call out a number from 1 to 9 and the class answers with the digit twice ("7: 77"). Finish by working out 11 × 10, 11 × 11 and 11 × 12 together.',
+  },
+  12: {
+    mistakes: [
+      'Writing 12 × 7 = 74. Split 12 into 10 and 2: 70 + 14 = 84.',
+      'Dropping the carry, such as 12 × 9 = 98. 90 + 18 is 108.',
+      'Writing 12 × 12 = 124. 12 × 10 = 120 and 12 × 2 = 24, so the answer is 144.',
+    ],
+    warmup: 'Dozens round: ask "How many eggs are in 3 dozen? 5 dozen? 8 dozen?" and have students split each into tens and twos out loud ("8 dozen: 80 + 16 = 96").',
   },
 };
 
@@ -665,7 +689,7 @@ const DIV_NOTES = {
   12: ['Dividing by 12 connects to measurement, such as turning inches into feet. The answers match the 12 times table.', ['Split the problem: 84 ÷ 12 is the same as 84 ÷ 2 ÷ 6 = 42 ÷ 6 = 7.', 'Practice "how many dozen?" questions alongside the sheet.']],
 };
 
-// More for some divisors (2–5 on 2026-11-21): mistakes teachers see and a warm-up.
+// More for each divisor (2026-11-21): mistakes teachers see and a warm-up.
 const DIV_MORE = {
   2: {
     mistakes: [
@@ -698,6 +722,62 @@ const DIV_MORE = {
       'Writing 60 ÷ 5 = 10. 5 × 10 is only 50, and 60 is two more 5s, so the answer is 12.',
     ],
     warmup: 'Clock round in reverse: call out a number of minutes (5, 10, 15 up to 60) and the class answers with the number on the clock face ("40 minutes: 8, so 40 ÷ 5 = 8").',
+  },
+  6: {
+    mistakes: [
+      'Writing 42 ÷ 6 = 6 or 8. Multiply back to check: 6 × 7 = 42, so the answer is 7.',
+      'Halving and stopping, such as 36 ÷ 6 = 18 (that is 36 ÷ 2). Divide by 3 as well: 18 ÷ 3 = 6.',
+      'Mixing up 48 ÷ 6 = 8 and 54 ÷ 6 = 9. Anchor 6 × 8 = 48, then one more 6 makes 54.',
+    ],
+    warmup: 'Half, then a third: call out a multiple of 6 up to 72; the class halves it, then divides by 3 out loud ("54: 27, 9").',
+  },
+  7: {
+    mistakes: [
+      'Mixing up 49 ÷ 7 = 7 and 56 ÷ 7 = 8. Remember "5, 6, 7, 8": 56 = 7 × 8.',
+      'Writing 63 ÷ 7 = 8. Multiply back: 7 × 8 = 56, and 63 is one more 7, so the answer is 9.',
+      'Writing 84 ÷ 7 = 11. Split 84 into 70 and 14: 70 ÷ 7 = 10 and 14 ÷ 7 = 2, so the answer is 12.',
+    ],
+    warmup: 'Count by 7s to 84 as a class, then call out a number from the count and ask "7 times what?" ("42: 7 × 6, so 42 ÷ 7 = 6").',
+  },
+  8: {
+    mistakes: [
+      'Halving only twice, such as 64 ÷ 8 = 16 (that is 64 ÷ 4). Halve once more: 8.',
+      'Writing 56 ÷ 8 = 6. Multiply back: 8 × 6 = 48, not 56, so the answer is 7.',
+      'Writing 72 ÷ 8 = 8. Multiply back: 8 × 8 = 64, and 8 × 9 = 72, so the answer is 9.',
+    ],
+    warmup: 'Half, half, half: call out a multiple of 8 up to 96 and the class halves it three times out loud ("40: 20, 10, 5").',
+  },
+  9: {
+    mistakes: [
+      'Writing 54 ÷ 9 = 5. Up to 90 ÷ 9, the answer is one more than the tens digit: 6.',
+      'Using that trick past 90, such as 108 ÷ 9 = 11. 9 × 12 = 108, so the answer is 12.',
+      'Writing 72 ÷ 9 = 7. Multiply back: 9 × 7 = 63, and 9 × 8 = 72, so the answer is 8.',
+    ],
+    warmup: 'Call out a multiple of 9 up to 90; students answer with one more than its tens digit, then check by multiplying back ("63: 7, and 9 × 7 = 63").',
+  },
+  10: {
+    mistakes: [
+      'Writing 100 ÷ 10 = 1. 100 is 10 tens, so the answer is 10.',
+      'Writing 120 ÷ 10 = 102. 120 is 12 tens, so the answer is 12.',
+      'Leaving the number the same, such as 70 ÷ 10 = 70. Dividing by 10 makes it ten times smaller: 7.',
+    ],
+    warmup: 'Bundles of ten: show a number of tens on a place value chart (or with bundles of 10 sticks) and ask how many tens there are ("90 is 9 tens, so 90 ÷ 10 = 9").',
+  },
+  11: {
+    mistakes: [
+      'Halving a repeated-digit number, such as 66 ÷ 11 = 33. The answer is the repeated digit: 6.',
+      'Swapping 110 ÷ 11 and 121 ÷ 11. 11 × 10 = 110 and 11 × 11 = 121, so the answers are 10 and 11.',
+      'Writing 132 ÷ 11 = 13. 11 × 12 = 110 + 22 = 132, so the answer is 12.',
+    ],
+    warmup: 'Repeat-digit round: write 22, 55, 99 and similar numbers; students answer with the digit ("77 ÷ 11 = 7"). Finish by working out 110, 121 and 132 together.',
+  },
+  12: {
+    mistakes: [
+      'Writing 84 ÷ 12 = 6 or 8. 12 × 7 = 70 + 14 = 84, so the answer is 7.',
+      'Halving twice for ÷ 12, which only divides by 4. Divide by 2 and then by 6 instead: 96 ÷ 2 = 48 and 48 ÷ 6 = 8.',
+      'Writing 144 ÷ 12 = 14. 12 × 12 = 144, so the answer is 12.',
+    ],
+    warmup: 'Dozens in reverse: "How many dozen is 36 eggs? 60 eggs? 108 eggs?" Students split each number into tens and twos to find it ("108 is 9 tens and 9 twos, so 9 dozen").',
   },
 };
 
