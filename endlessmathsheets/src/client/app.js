@@ -82,15 +82,24 @@ function upgradeBorders(root) {
     imgs.map(
       (img) =>
         new Promise((done) => {
-          const full = new Image();
-          full.onload = () => {
-            if (!img.isConnected) return done();
-            img.src = full.src;
-            img.removeAttribute('data-full');
-            (img.decode ? img.decode() : Promise.resolve()).then(done, done);
+          // Start the full download only after the small copy is in, so the two
+          // do not share a slow connection.
+          const start = () => {
+            const full = new Image();
+            full.onload = () => {
+              if (!img.isConnected) return done();
+              img.src = full.src;
+              img.removeAttribute('data-full');
+              (img.decode ? img.decode() : Promise.resolve()).then(done, done);
+            };
+            full.onerror = () => done();
+            full.src = img.dataset.full;
           };
-          full.onerror = () => done();
-          full.src = img.dataset.full;
+          if (img.complete) start();
+          else {
+            img.addEventListener('load', start, { once: true });
+            img.addEventListener('error', start, { once: true });
+          }
         }),
     ),
   );
