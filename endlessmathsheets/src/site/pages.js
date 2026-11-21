@@ -210,6 +210,9 @@ function exampleTextUncached(ws) {
   const missing = parts.some((t, i) => t.t === 'b' && i < eqAt);
   const out = [];
   for (const t of parts) {
+    if (t.t === 'g') break; // a fact family shows just its three numbers
+    if (t.t === 'k') { out[out.length - 1] += ','; continue; }
+    if (t.t === 'v') { out.push(`${t.c || ''}${t.v}`); continue; }
     if (t.t === 'b' && (t.s === 'circle' || missing)) out.push('?');
     else if (t.t === 'b') break;
     else if (!missing && (t.v === '=' || t.v === '\u2192')) break;
@@ -220,7 +223,8 @@ function exampleTextUncached(ws) {
     else if (t.t === 's') out[out.length - 1] += `^${t.v}`;
     else if (t.t !== 'x') out.push(t.v);
   }
-  return out.join(' ').replace(/\( /g, '(').replace(/ \)/g, ')').replace(/\^(\d)/g, (m, d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+  if (out.length && out[out.length - 1].endsWith(',')) out.push('…'); // a counting row stops at its first blank
+  return out.join(' ').replace(/\( /g, '(').replace(/ \)/g, ')').replace(/(\d) \(/g, '$1(').replace(/\^(\d)/g, (m, d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
 }
 
 function card(ctx, ws, { showCat = false } = {}) {
