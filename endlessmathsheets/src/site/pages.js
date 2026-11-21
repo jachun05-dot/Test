@@ -416,9 +416,27 @@ function guideChart(ctx, g) {
   return `<figure class="guide-chart"><a href="${ctx.link(c.src)}"><img src="${ctx.link(small)}" alt="${esc(c.alt)}" width="840" height="1260" loading="lazy" decoding="async"></a><figcaption>${esc(c.caption)}</figcaption></figure>`;
 }
 
+// Dividing-by pages with extra notes: the 12 facts beside the times-table fact each
+// one turns around, common mistakes and a warm-up.
+function divisorExtras(ws) {
+  const n = ws.divisor;
+  const facts = Array.from({ length: 12 }, (_, i) => {
+    const k = i + 1;
+    return `<li><b>${n * k} ÷ ${n} = ${k}</b><span>${n} × ${k} = ${n * k}</span></li>`;
+  }).join('');
+  return `<h2>Dividing by ${n} at a glance</h2>
+<p>Each fact on the sheet is a ${n} times table fact turned around, so students who know the ${n}s already know every answer. These are the 12 facts on the sheet, from ${n} ÷ ${n} to ${12 * n} ÷ ${n}.</p>
+<ul class="tt-glance">${facts}</ul>
+<h2>Mistakes to watch for</h2>
+<ul>${ws.mistakes.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
+<h2>Two-minute warm-up</h2>
+<p>${esc(ws.warmup)}</p>`;
+}
+
 // Times-table pages with extra notes: the 12 facts (marking the ones already known
 // from the 1s, 2s, 5s and 10s, or from a smaller table), common mistakes and a warm-up.
 function tableExtras(ws) {
+  if (ws.divisor) return divisorExtras(ws);
   if (!ws.table) return '';
   const n = ws.table;
   // Usual teaching order: 1s, 2s, 5s, 10s first, then 3s and 4s, then 6s to 9s.

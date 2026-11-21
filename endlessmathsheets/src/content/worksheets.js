@@ -665,8 +665,45 @@ const DIV_NOTES = {
   12: ['Dividing by 12 connects to measurement, such as turning inches into feet. The answers match the 12 times table.', ['Split the problem: 84 ÷ 12 is the same as 84 ÷ 2 ÷ 6 = 42 ÷ 6 = 7.', 'Practice "how many dozen?" questions alongside the sheet.']],
 };
 
+// More for some divisors (2–5 on 2026-11-21): mistakes teachers see and a warm-up.
+const DIV_MORE = {
+  2: {
+    mistakes: [
+      'Doubling instead of halving, such as 14 ÷ 2 = 28. Dividing by 2 makes the number smaller: half of 14 is 7.',
+      'Halving only the 10 in a number like 18, giving 18 ÷ 2 = 5. Split it into 10 and 8: half of 10 is 5 and half of 8 is 4, so 9.',
+      'Mixing up 16 ÷ 2 = 8 and 18 ÷ 2 = 9. Check with the doubles fact: 8 + 8 = 16 and 9 + 9 = 18.',
+    ],
+    warmup: 'Halves round: call out an even number up to 24 and the class answers with half of it ("16: 8"). Then say it as a division fact: "16 ÷ 2 = 8."',
+  },
+  3: {
+    mistakes: [
+      'Losing a jump while skip counting, such as 24 ÷ 3 = 7 (that is 21 ÷ 3). Count the jumps on fingers: 3, 6, 9, 12, 15, 18, 21, 24 is eight jumps.',
+      'Writing 27 ÷ 3 = 8. Multiply back to check: 3 × 8 = 24, not 27, so the answer is 9.',
+      'Writing 36 ÷ 3 = 11. Split 36 into 30 and 6: 30 ÷ 3 = 10 and 6 ÷ 3 = 2, so the answer is 12.',
+    ],
+    warmup: 'Count by 3s to 36 as a class and keep a tally of the jumps. Stop at a number and ask how many jumps it took ("21: seven jumps, so 21 ÷ 3 = 7").',
+  },
+  4: {
+    mistakes: [
+      'Halving only once, such as 32 ÷ 4 = 16 (that is 32 ÷ 2). Halve again: 8.',
+      'Writing 28 ÷ 4 = 6 or 8. Multiply back to check: 4 × 7 = 28, so the answer is 7.',
+      'Writing 48 ÷ 4 = 11. Split 48 into 40 and 8: 40 ÷ 4 = 10 and 8 ÷ 4 = 2, so the answer is 12.',
+    ],
+    warmup: 'Half and half again: call out a multiple of 4 up to 48 and the class halves it twice out loud ("36: 18, 9"). The second number is the answer to ÷ 4.',
+  },
+  5: {
+    mistakes: [
+      'Writing 35 ÷ 5 = 6 or 8. On a clock face, 35 minutes is at the 7, so 35 ÷ 5 = 7.',
+      'Dividing by 10 without doubling first, such as 45 ÷ 5 = 4.5. Double first, then divide by 10: 90 ÷ 10 = 9.',
+      'Writing 60 ÷ 5 = 10. 5 × 10 is only 50, and 60 is two more 5s, so the answer is 12.',
+    ],
+    warmup: 'Clock round in reverse: call out a number of minutes (5, 10, 15 up to 60) and the class answers with the number on the clock face ("40 minutes: 8, so 40 ÷ 5 = 8").',
+  },
+};
+
 for (let n = 2; n <= 12; n++) {
   const [intro, tips] = DIV_NOTES[n];
+  const more = DIV_MORE[n];
   ws({
     slug: `division/dividing-by-${n}`, cat: 'division', group: 'Dividing by one number', card: `Dividing by ${n}`,
     title: `Dividing by ${n} Worksheets`, sheet: `Dividing by ${n}`, instr: 'Divide.',
@@ -676,6 +713,7 @@ for (let n = 2; n <= 12; n++) {
     intro,
     onSheet: `Every problem divides by ${n} with no remainder. Answers run from 1 to 12. Switch the format to "Long division" for bracket-style practice.`,
     tips,
+    ...(more ? { divisor: n, mistakes: more.mistakes, warmup: more.warmup } : {}),
   });
 }
 
