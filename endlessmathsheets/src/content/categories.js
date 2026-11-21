@@ -293,6 +293,23 @@ const ALL_CATEGORIES = [
       ['Why is skip counting important?', 'It is the first step toward multiplication. Counting by 5s six times lands on 30, which is 6 × 5.'],
     ],
   },
+  {
+    draft: true,
+    slug: 'percents',
+    tile: 'percents/percent-of-a-number',
+    name: 'Percents',
+    title: 'Percent Worksheets',
+    lede: 'Find a percent of a number, the percent one number is of another, and the whole from a part.',
+    groups: ['Percents'],
+    guide: [
+      'Percent means per hundred: 35% is 35 out of every 100. To find 35% of 60, think of 60 split into 100 equal parts and take 35 of them, or multiply 60 by 0.35. Both give 21.',
+      'Friendly percents make good anchors. 50% is half, 25% is a quarter, 10% is a tenth and 1% is a hundredth, and most other percents can be built from them: 35% is 25% plus 10%.',
+    ],
+    faq: [
+      ['What grade learns percents?', 'Sixth grade, in the Common Core standard 6.RP.A.3c: find a percent of a quantity and find the whole from a part and the percent.'],
+      ['How do I find what percent one number is of another?', 'Divide the part by the whole and multiply by 100. For 12 out of 48, 12 ÷ 48 = 0.25, which is 25%.'],
+    ],
+  },
 ];
 
 const SHOW_DRAFTS = typeof process !== 'undefined' && process.env && process.env.EMS_DRAFTS === '1';

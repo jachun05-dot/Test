@@ -15,6 +15,10 @@ export const CONTROLS = {
   place: { id: 'place', label: 'Round to the', type: 'select', options: [['mixed', 'Mixed places'], ['whole', 'Whole number'], ['tenth', 'Tenth'], ['hundredth', 'Hundredth']] },
   eqOps: { id: 'ops', label: 'Operations', type: 'select', options: [['all', 'All four'], ['addsub', 'Add and subtract'], ['muldiv', 'Multiply and divide']] },
   skipBy: { id: 'by', label: 'Count by', type: 'select', options: [['mix', '2s, 5s and 10s'], [2, '2s'], [3, '3s'], [4, '4s'], [5, '5s'], [10, '10s'], [25, '25s'], [100, '100s']] },
+  eq2Forms: { id: 'forms', label: 'Equations', type: 'select', options: [['all', 'All six kinds'], ['basic', `ax + b and ax ${MINUS} b only`]] },
+  famMax: { id: 'max', label: 'Numbers', type: 'select', options: [[20, 'Within 20'], [10, 'Within 10']] },
+  famMul: { id: 'max', label: 'Factors', type: 'select', options: [[10, 'Up to 10'], [12, 'Up to 12']] },
+  pctKind: { id: 'kind', label: 'Questions', type: 'select', options: [['part', 'Find the part'], ['mix', 'Part, percent and whole']] },
 };
 
 export const FORMAT_LABELS = { vertical: 'Stacked', horizontal: 'In a row', longdiv: 'Long division', clock: 'Clock' };
@@ -1836,6 +1840,62 @@ ws({
     'Ask students to find the step first by comparing the first two numbers, then write it above the row.',
     'Count each row out loud together before filling in the blanks.',
     'Use the 5s and 10s rows alongside a hundred chart so students can see the columns line up.',
+  ],
+});
+ws({
+  draft: true,
+  slug: 'algebra/two-step-equations', cat: 'algebra', group: 'Equations', card: 'Two-step equations',
+  title: 'Two-Step Equations Worksheets', sheet: 'Two-Step Equations', instr: 'Solve for the variable. Show your steps.',
+  grades: [7], std: ['7.EE.B.4a'],
+  gen: 'equation2', params: { forms: 'all' }, controls: ['eq2Forms'], format: 'horizontal', count: 12, counts: [8, 12, 16],
+  intro: 'Two-step equations such as 3x + 7 = 25 take two inverse operations to solve: first undo the addition or subtraction, then undo the multiplication or division. They are the core of the 7th grade expressions and equations standard.',
+  onSheet: `Equations of the forms ax + b = c, b + ax = c, ax ${MINUS} b = c, x ${DIVIDE} a + b = c, x ${DIVIDE} a ${MINUS} b = c and a(x + b) = c, with whole-number solutions and room to show the steps. Choose all six kinds, or only ax + b and ax ${MINUS} b.`,
+  tips: [
+    'Undo in reverse order: the number added or subtracted goes first, the multiplier last.',
+    'For a(x + b) = c, students can divide both sides by a first, or distribute and then solve. Both give the same answer.',
+    'Ask students to check every answer by putting it back into the original equation.',
+  ],
+});
+ws({
+  draft: true,
+  slug: 'addition/fact-families', cat: 'addition', group: 'Facts', card: 'Fact families',
+  title: 'Addition and Subtraction Fact Families Worksheets', sheet: 'Fact Families', instr: 'Fill in the missing numbers in each fact family.',
+  grades: [1, 2], std: ['1.OA.B.3', '1.OA.C.6'],
+  gen: 'family', params: { op: '+', max: 20 }, controls: ['famMax'], format: 'horizontal', count: 10, counts: [6, 10, 14],
+  intro: 'A fact family is three numbers that make two addition facts and two subtraction facts: 3, 5 and 8 give 3 + 5 = 8, 5 + 3 = 8, 8 − 3 = 5 and 8 − 5 = 3. Seeing the four facts together shows children that subtraction is addition in reverse.',
+  onSheet: `Each row gives three numbers and the four facts they make, with one number missing from each fact. Sums go up to 20, or up to 10 for beginners. Doubles such as 4 + 4 are left out because they make only two facts.`,
+  tips: [
+    'Ask which number is the biggest first: it is the total in the addition facts and the starting number in the subtraction facts.',
+    'Draw the three numbers in a triangle, with the total at the top.',
+    'Cover one number in a fact and ask how the other two help find it.',
+  ],
+});
+ws({
+  draft: true,
+  slug: 'multiplication/fact-families', cat: 'multiplication', group: 'Facts', card: 'Fact families',
+  title: 'Multiplication and Division Fact Families Worksheets', sheet: 'Multiplication and Division Fact Families', instr: 'Fill in the missing numbers in each fact family.',
+  grades: [3], std: ['3.OA.B.6', '3.OA.C.7'],
+  gen: 'family', params: { op: TIMES, max: 10 }, controls: ['famMul'], format: 'horizontal', count: 10, counts: [6, 10, 14],
+  intro: `Multiplication and division fact families link every times table fact to two division facts: 4, 6 and 24 give 4 ${TIMES} 6 = 24, 6 ${TIMES} 4 = 24, 24 ${DIVIDE} 4 = 6 and 24 ${DIVIDE} 6 = 4. Third graders use them to solve division by thinking of the multiplication fact.`,
+  onSheet: `Each row gives three numbers and the four facts they make, with one number missing from each fact. Factors go from 2 to 10, or from 2 to 12. Square facts such as 6 ${TIMES} 6 are left out because they make only two facts.`,
+  tips: [
+    `For a division fact, ask "what times 4 makes 24?" instead of dividing.`,
+    'Point out that the product is always the biggest number in the family.',
+    'Use the families with arrays: turning a 4 by 6 array on its side shows 6 by 4.',
+  ],
+});
+ws({
+  draft: true,
+  slug: 'percents/percent-of-a-number', cat: 'percents', group: 'Percents', card: 'Percent of a number',
+  title: 'Percent of a Number Worksheets', sheet: 'Percent of a Number', instr: 'Find each missing number.',
+  grades: [6], std: ['6.RP.A.3c'],
+  gen: 'percent', params: { kind: 'part' }, controls: ['pctKind'], format: 'horizontal', count: 20, counts: [12, 20, 30],
+  intro: 'Finding a percent of a number, such as 25% of 80, is the 6th grade start of percents. Percent means per hundred, so 25% of 80 is 25 hundredths of 80, which is 20.',
+  onSheet: 'Questions like 30% of 70 = ▢ with percents from 1% to 95% and whole-number answers. Choose part, percent and whole to also ask questions like ▢% of 40 = 10 and 25% of ▢ = 12.',
+  tips: [
+    'Start with 10%: move the decimal point one place left. Then 30% is three times 10%.',
+    'Use 50% as half and 25% as a quarter for quick checks.',
+    'A tape diagram from 0% to 100% helps for the find-the-whole questions.',
   ],
 });
 

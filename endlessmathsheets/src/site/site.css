@@ -379,6 +379,7 @@ p { margin: 0; }
 .ln { display: inline-flex; align-items: center; gap: 0.28em; white-space: nowrap; line-height: 1.2; }
 .tpo { margin-right: -0.2em; }
 .tpc { margin-left: -0.2em; }
+.tn + .tpo { margin-left: -0.22em; } /* 3(x + 8): no space before the bracket */
 .tx { font-size: 0.6em; color: #555; }
 .tv { font-style: italic; font-family: Georgia, 'Times New Roman', serif; padding-right: 0.04em; }
 .tk { margin-left: -0.22em; }

@@ -719,7 +719,87 @@ function genSkip(rng, p, count) {
   });
 }
 
+// Two-step equations (7.EE.B.4a): ax + b = c, b + ax = c, ax − b = c, and with p.forms 'all'
+// also x ÷ a + b = c, x ÷ a − b = c and a(x + b) = c. Whole-number solutions, every number positive.
+const EQ2_FORMS = { basic: ['axb', 'bax', 'axmb'], all: ['axb', 'bax', 'axmb', 'xab', 'xamb', 'paren'] };
+function genEquation2(rng, p, count) {
+  const forms = EQ2_FORMS[p.forms] || EQ2_FORMS.all;
+  return collect(count, () => {
+    const form = rng.pick(forms);
+    const v = rng.pick(['x', 'x', 'x', 'y', 'n', 'm']);
+    const a = rng.int(2, 9);
+    let left, x, b, c;
+    if (form === 'axb' || form === 'bax') {
+      x = rng.int(1, 12); b = rng.int(1, 30); c = a * x + b;
+      left = form === 'axb' ? [V(v, a), O('+'), N(b)] : [N(b), O('+'), V(v, a)];
+    } else if (form === 'axmb') {
+      x = rng.int(1, 12); b = rng.int(1, Math.min(30, a * x - 1)); c = a * x - b;
+      left = [V(v, a), O(MINUS), N(b)];
+    } else if (form === 'xab' || form === 'xamb') {
+      const q = rng.int(2, 12); x = a * q;
+      if (form === 'xab') { b = rng.int(1, 20); c = q + b; left = [V(v), O(DIVIDE), N(a), O('+'), N(b)]; }
+      else { b = rng.int(1, q - 1); c = q - b; left = [V(v), O(DIVIDE), N(a), O(MINUS), N(b)]; }
+    } else {
+      x = rng.int(1, 12); b = rng.int(1, 9); c = a * (x + b);
+      left = [N(a), O('('), V(v), O('+'), N(b), O(')')];
+    }
+    return { type: 'line', parts: [...left, O('='), N(c), G(), V(v), O('='), B(N(x))], key: `${form}${a},${b}=${c}`, work: 1.4 };
+  });
+}
+
+// Fact families (1.OA.B.3, 3.OA.B.6): three numbers, then the four facts they make, each with one blank.
+// p.op '+': a + b = c within p.max (10 or 20). p.op '×': a × b = c with factors 2 to p.max.
+// Doubles are left out because they make only two facts.
+function genFamily(rng, p, count) {
+  const mul = p.op === TIMES;
+  const max = Number(p.max) || (mul ? 10 : 20);
+  const pool = [];
+  for (let a = mul ? 2 : 1; a <= max; a++) {
+    for (let b = a + 1; b <= max; b++) {
+      const c = mul ? a * b : a + b;
+      if (!mul && c > max) continue;
+      pool.push({ a, b, c });
+    }
+  }
+  return drawPool(pool, count, rng).map(({ a, b, c }) => {
+    const [o1, o2] = mul ? [TIMES, DIVIDE] : ['+', MINUS];
+    const facts = [[a, o1, b, c], [b, o1, a, c], [c, o2, a, b], [c, o2, b, a]];
+    const nums = rng.chance(0.5) ? [a, b, c] : [b, a, c];
+    const parts = [N(nums[0]), K(), N(nums[1]), K(), N(nums[2])];
+    for (const [x, o, y, z] of facts) {
+      const hole = rng.int(0, 2);
+      const t = [x, y, z].map((n, i) => (i === hole ? B(N(n)) : N(n)));
+      parts.push(G(), t[0], O(o), t[1], O('='), t[2]);
+    }
+    return { type: 'line', parts, key: `${a}${o1}${b}` };
+  });
+}
+
+// Percent of a number (6.RP.A.3c). p.kind 'part': p% of n = ▢. 'mix' also asks for the percent
+// (▢% of n = m) and for the whole (p% of ▢ = m). Every answer is a whole number.
+const PCT_EASY = [10, 20, 25, 50, 75];
+const PCT_ALL = [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 65, 70, 75, 80, 85, 90, 95];
+function genPercent(rng, p, count) {
+  const kinds = p.kind === 'mix' ? ['part', 'part', 'pct', 'whole'] : ['part'];
+  return collect(count, () => {
+    const kind = rng.pick(kinds);
+    const pc = rng.pick(rng.chance(0.4) ? PCT_EASY : PCT_ALL);
+    const unit = 100 / gcd(pc, 100);
+    const n = unit * rng.int(Math.max(1, Math.ceil(10 / unit)), Math.floor(400 / unit));
+    if (n === 100) return null; // 37% of 100 gives the answer away
+    const part = (pc * n) / 100;
+    const P_ = N(`${pc}%`), W_ = N(n), R_ = N(part);
+    const parts = kind === 'pct' ? [B(P_), O('of'), W_, O('='), R_]
+      : kind === 'whole' ? [P_, O('of'), B(W_), O('='), R_]
+        : [P_, O('of'), W_, O('='), B(R_)];
+    return { type: 'line', parts, key: `${kind}${pc}of${n}` };
+  });
+}
+
 export const GENERATORS = {
+  equation2: { formats: ['horizontal'], generate: genEquation2 },
+  family: { formats: ['horizontal'], generate: genFamily },
+  percent: { formats: ['horizontal'], generate: genPercent },
   equation: { formats: ['horizontal'], generate: genEquation },
   skip: { formats: ['horizontal'], generate: genSkip },
   add: { formats: ['vertical', 'horizontal'], generate: genAdd },

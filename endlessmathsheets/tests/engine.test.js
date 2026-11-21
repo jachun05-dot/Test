@@ -317,6 +317,69 @@ test('one-step equations: the answer makes the equation true, whole-number solut
   }
 });
 
+test('two-step equations: the answer solves the equation, positive whole numbers', () => {
+  const num = (t) => Number(t.t === 'b' ? t.a[0].v : t.v);
+  for (const forms of ['all', 'basic']) {
+    for (let s = 1; s <= 40; s++) {
+      for (const p of GENERATORS.equation2.generate(makeRng(s), { forms }, 16)) {
+        const gi = p.parts.findIndex((t) => t.t === 'g');
+        const x = num(p.parts[gi + 3]);
+        assert.ok(Number.isInteger(x) && x >= 1, p.key);
+        // write the left side as JS with x put in, then compare with the right side
+        const left = p.parts.slice(0, gi - 2).map((t) => (t.t === 'v' ? (t.c ? `${t.c}*${x}` : `${x}`)
+          : t.v === MINUS ? '-' : t.v === DIVIDE ? '/' : t.v === '(' ? '*(' : t.v)).join('');
+        const c = num(p.parts[gi - 1]);
+        assert.ok(c >= 1, p.key);
+        assert.equal(Function(`return ${left.replace(/^\*\(/, '(')}`)(), c, `${left} = ${c}`);
+        if (forms === 'basic') assert.ok(!p.parts.some((t) => t.v === DIVIDE || t.v === '('), p.key);
+      }
+    }
+  }
+});
+
+test('fact families: three numbers, four different true facts, one blank each', () => {
+  for (const [op, max] of [['+', 10], ['+', 20], [TIMES, 10], [TIMES, 12]]) {
+    for (let s = 1; s <= 30; s++) {
+      for (const p of GENERATORS.family.generate(makeRng(s), { op, max }, 14)) {
+        const tri = p.parts.slice(0, 5).filter((t) => t.t === 'n').map((t) => Number(t.v));
+        assert.equal(tri.length, 3);
+        const [a, b] = tri.slice(0, 2);
+        const c = tri[2];
+        assert.notEqual(a, b);
+        assert.equal(op === '+' ? a + b : a * b, c);
+        if (op === '+') assert.ok(c <= max); else assert.ok(a >= 2 && b >= 2 && a <= max && b <= max);
+        const facts = new Set();
+        let seg = [];
+        for (const t of [...p.parts.slice(6), { t: 'g' }]) {
+          if (t.t !== 'g') { seg.push(t); continue; }
+          assert.equal(seg.filter((x) => x.t === 'b').length, 1);
+          const [x, o, y, , z] = seg.map((t2) => (t2.t === 'b' ? Number(t2.a[0].v) : t2.t === 'n' ? Number(t2.v) : t2.v));
+          const v = o === '+' ? x + y : o === MINUS ? x - y : o === TIMES ? x * y : x / y;
+          assert.equal(v, z, `${x} ${o} ${y} = ${z}`);
+          facts.add(`${x}${o}${y}`);
+          seg = [];
+        }
+        assert.equal(facts.size, 4);
+      }
+    }
+  }
+});
+
+test('percent of a number: p% of n = m holds with whole numbers', () => {
+  for (const kind of ['part', 'mix']) {
+    for (let s = 1; s <= 40; s++) {
+      for (const p of GENERATORS.percent.generate(makeRng(s), { kind }, 30)) {
+        const [pt, of, nt, eq, mt] = p.parts.map((t) => (t.t === 'b' ? t.a[0] : t));
+        assert.equal(of.v, 'of'); assert.equal(eq.v, '=');
+        const pc = Number(pt.v.replace('%', '')), n = Number(nt.v), m = Number(mt.v);
+        assert.equal(pc * n, m * 100, p.key);
+        assert.ok([pc, n, m].every((v) => Number.isInteger(v) && v > 0), p.key);
+        if (kind === 'part') assert.equal(p.parts[4].t, 'b');
+      }
+    }
+  }
+});
+
 test('skip counting: same step all along, first two shown, two blanks', () => {
   for (const by of ['mix', 2, 3, 4, 5, 10, 25, 100]) {
     for (let s = 1; s <= 30; s++) {
