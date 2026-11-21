@@ -7,6 +7,8 @@ import { THEMES, svgIcon } from './themes.js';
 import { BACKGROUNDS } from './backgrounds.js';
 
 // Only the listed borders, never an inherited property such as "constructor".
+// /backgrounds/x.webp -> /backgrounds/sm/x.webp (made by scripts/bg-small.py)
+export const smallBg = (src) => src.replace(/\/([^/]+)$/, '/sm/$1');
 const bgFor = (id) => (typeof id === 'string' && Object.hasOwn(BACKGROUNDS, id) ? BACKGROUNDS[id] : null);
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
@@ -378,7 +380,9 @@ export function renderSheets(problems, o) {
     const inCls = `sh-in${theme ? ` th th-${o.theme}` : ''}${o.uk ? ' sh-uk' : ''}`;
     const padStyle = bg ? ` style="padding:${pad.t}cqw ${pad.r}cqw ${pad.b}cqw ${pad.l}cqw"` : '';
     const nt = bg ? narrowTitle(o.title, key, 100 - pad.l - pad.r) : null;
-    const bgImg = bg && !key ? `<img class="sh-bg" src="${bg.src}" alt="" decoding="async">` : '';
+    // The small copy shows at once; the browser script swaps in the full picture (and
+    // printing waits for it). See smallBg and app.js upgradeBorders.
+    const bgImg = bg && !key ? `<img class="sh-bg" src="${smallBg(bg.src)}" data-full="${bg.src}" alt="" decoding="async">` : '';
     const icon = theme ? `<span class="sh-ticon">${svgIcon(theme.icon)}</span>` : '';
     const art = theme ? `<div class="sh-art">${theme.strip.map((b) => svgIcon(b)).join('')}</div>` : '';
     return (

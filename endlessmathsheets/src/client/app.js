@@ -59,6 +59,8 @@ function printSheets(sheets) {
     });
     loaded
       .then(() => (doc.fonts ? doc.fonts.ready : null))
+      // border pictures in the frame must be decoded, or they can print blank
+      .then(() => Promise.all([...doc.images].map((i) => (i.decode ? i.decode().catch(() => {}) : null))))
       .then(() => {
         win.addEventListener('afterprint', () => setTimeout(() => frame.remove(), 0), { once: true });
         win.focus();
@@ -66,7 +68,32 @@ function printSheets(sheets) {
       })
       .catch(() => window.print());
   };
-  requestAnimationFrame(() => setTimeout(go, 0));
+  // A border prints from its full-size picture: wait for it (at most 10 s).
+  const ready = Promise.race([bordersReady, new Promise((r) => setTimeout(r, 10000))]);
+  requestAnimationFrame(() => setTimeout(() => ready.then(go, go), 0));
+}
+
+// A page border first shows its small copy (quick on a slow phone connection), then
+// the full picture replaces it once downloaded and decoded.
+let bordersReady = Promise.resolve();
+function upgradeBorders(root) {
+  const imgs = [...root.querySelectorAll('img.sh-bg[data-full]')];
+  bordersReady = Promise.all(
+    imgs.map(
+      (img) =>
+        new Promise((done) => {
+          const full = new Image();
+          full.onload = () => {
+            if (!img.isConnected) return done();
+            img.src = full.src;
+            img.removeAttribute('data-full');
+            (img.decode ? img.decode() : Promise.resolve()).then(done, done);
+          };
+          full.onerror = () => done();
+          full.src = img.dataset.full;
+        }),
+    ),
+  );
 }
 
 function initMaker(root, cfg) {
@@ -186,6 +213,7 @@ function initMaker(root, cfg) {
   function render() {
     const { html } = makeWorksheet(cfg, state);
     sheets.innerHTML = html;
+    upgradeBorders(sheets);
     sheets.dataset.paper = state.paper;
     sheets.dataset.printKey = state.key ? '1' : '0';
     codeEl.textContent = seedToCode(state.seed);
