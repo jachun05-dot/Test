@@ -429,8 +429,40 @@ const TABLE_NOTES = {
 };
 
 // More for some tables: the mistakes teachers actually see and a short warm-up.
-// Added a few tables at a time (6–9 on 2026-11-19); the page also lists the facts.
+// Added a few tables at a time (6–9 on 2026-11-19, 2–5 on 2026-11-21); the page also lists the facts.
 const TABLE_MORE = {
+  2: {
+    mistakes: [
+      'Adding 2 instead of doubling, such as 2 × 8 = 10. Two groups of 8 is 8 + 8 = 16.',
+      'Losing a step while skip counting, such as 2 × 7 = 16 (that is 2 × 8). Say the doubles fact: 7 + 7 = 14.',
+      'Writing 2 × 12 = 22. Split it: 2 × 10 = 20 and 2 × 2 = 4, so the answer is 24.',
+    ],
+    warmup: 'Doubles round: call out a number from 1 to 12 and the class answers with its double ("9: 18"). Then ask it as a times fact: "So 2 × 9 is?"',
+  },
+  3: {
+    mistakes: [
+      'Losing a step while skip counting, such as 3 × 7 = 24 (that is 3 × 8). Build from a known fact: 3 × 5 = 15, then two more 3s make 18, 21.',
+      'Writing 3 × 9 = 28. The digits of 28 add to 10, which is not a multiple of 3, so 28 cannot be a 3s answer. It is 27.',
+      'Writing 3 × 12 = 33. 3 × 10 = 30 and 3 × 2 = 6, so the answer is 36.',
+    ],
+    warmup: 'Count by 3s to 36 as a class, clapping on each number. Then call out a number from the count and ask which fact it is ("18 is 3 × 6").',
+  },
+  4: {
+    mistakes: [
+      'Doubling only once, such as 4 × 7 = 14 (that is 2 × 7). Double again: 28.',
+      'Writing 4 × 6 = 28 or 4 × 8 = 36. Double twice instead: 6, 12, 24 and 8, 16, 32.',
+      'Writing 4 × 12 = 44. 4 × 10 = 40 and 4 × 2 = 8, so the answer is 48.',
+    ],
+    warmup: 'Double-double chains: call out a number from 2 to 12 and the class doubles it twice out loud ("6: 12, 24"). The second number is the 4s fact.',
+  },
+  5: {
+    mistakes: [
+      'An answer that ends in something other than 0 or 5, such as 5 × 7 = 34. Every 5s answer ends in 0 or 5; this one is 35.',
+      'Mixing up 5 × 6 = 30 and 5 × 7 = 35. Use a clock face: the 6 is 30 minutes and the 7 is 35.',
+      'Halving twice, such as 5 × 8 = 20. Take half of 8, which is 4, then make it ten times bigger: 40.',
+    ],
+    warmup: 'Clock round: point to a number on a clock face and the class answers with the minutes, which is the 5s fact ("4: 20 minutes, so 5 × 4 = 20").',
+  },
   6: {
     mistakes: [
       'Swapping 6 × 7 = 42 and 6 × 8 = 48. Anchor one of them: "6 × 8 is 48: the 8 is in both".',
