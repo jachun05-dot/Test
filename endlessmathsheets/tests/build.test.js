@@ -68,3 +68,17 @@ test('draft worksheets stay off the live build', () => {
   assert.ok(!existsSync(join(DIST, 'counting')), 'counting/ built without EMS_DRAFTS');
   assert.ok(!readFileSync(join(DIST, 'sitemap.xml'), 'utf8').includes('/algebra/'));
 });
+test('division hub cards carry standards and a line from the sheet settings; border names stay out of the HTML', async () => {
+  const { CATEGORIES } = await import('../src/content/categories.js');
+  const { WORKSHEETS } = await import('../src/content/worksheets.js');
+  const cat = CATEGORIES.find((c) => c.slug === 'division');
+  const html = readFileSync(join(DIST, 'division', 'index.html'), 'utf8');
+  const sheets = WORKSHEETS.filter((w) => w.cat === 'division' && !w.draft);
+  const notes = [...html.matchAll(/<span class="card-note">([^<]*)<\/span>/g)].map((m) => m[1]);
+  assert.equal(notes.length, sheets.length);
+  assert.equal(new Set(notes).size, notes.length, 'every card line differs');
+  for (const w of sheets) assert.ok(html.includes(w.std.join(', ')), `${w.slug} standards shown`);
+  assert.match(cat.cardNote(sheets.find((w) => w.slug === 'division/dividing-by-7')), /^7, 14 … 84 ÷ 7/);
+  for (const file of htmlFiles(DIST)) assert.doesNotMatch(readFileSync(file, 'utf8'), /<optgroup/, `${file} ships border names`);
+  assert.doesNotMatch(readFileSync(join(DIST, 'addition', 'index.html'), 'utf8'), /card-note/, 'other hubs unchanged');
+});

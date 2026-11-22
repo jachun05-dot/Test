@@ -1,4 +1,23 @@
 // Topic hubs. `guide` paragraphs and `faq` appear on the hub page only.
+
+// Division hub card line: what this sheet's settings make it ask. Built from params only.
+function divisionCardNote(ws) {
+  const p = ws.params || {};
+  const span = (r) => (r[0] === r[1] ? `${r[0]}` : `${r[0]}–${r[1]}`);
+  if (p.divisors && p.divisors.length === 1) {
+    const d = p.divisors[0];
+    const q0 = Math.max(1, p.qFrom ?? 0);
+    return `${d * q0}, ${d * (q0 + 1)} … ${d * (p.upTo ?? 10)} ÷ ${d}, no remainders`;
+  }
+  if (p.divisors && ws.formats && ws.formats.join() === 'horizontal') return `${ws.counts.join(' or ')} facts in rows, divisors ${Math.min(...p.divisors)}–${Math.max(...p.divisors)}`;
+  if (p.divisors) return `Divisors ${Math.min(...p.divisors)}–${Math.max(...p.divisors)} mixed, answers ${p.qFrom ?? 0}–${p.upTo ?? 10}`;
+  if (p.factsRem) return 'Divisors 2–9, every problem leaves a remainder';
+  if (!p.divisor) return null;
+  const digits = Array.isArray(p.digits) ? `${p.digits.join(', ')}-digit` : `${p.digits}-digit`;
+  const rem = { none: 'always divides evenly', required: 'every problem has a remainder', any: 'with and without remainders' }[p.rem];
+  return `${digits} ÷ ${span(p.divisor)}${p.noRound ? ' (no multiples of 10)' : ''}, ${rem}`;
+}
+
 const ALL_CATEGORIES = [
   {
     slug: 'addition',
@@ -77,15 +96,18 @@ const ALL_CATEGORIES = [
     title: 'Division Worksheets',
     lede: 'Division facts for every divisor from 2 to 12, remainders, and long division with one- and two-digit divisors.',
     groups: ['Dividing by one number', 'Facts', 'Long division'],
+    // One line per card, worked out from the sheet's own settings so it cannot drift from them.
+    cardNote: divisionCardNote,
+    guideTitle: 'A teaching order with these sheets',
     guide: [
-      'Division facts are the multiplication facts in reverse. A student who knows 6 × 7 = 42 can answer 42 ÷ 6 and 42 ÷ 7, so the division pages below follow the same order as the times tables.',
-      'Long division follows a repeating cycle: divide, multiply, subtract, bring down. Start with two-digit dividends that divide evenly, then three-digit dividends, then remainders, and finally two-digit divisors, where estimating each quotient digit is the main new skill.',
-      'Long division sheets use the familiar bracket layout and leave work space under each problem. Switch the format to "In a row" for quick fact practice instead.',
+      'Begin with one divisor at a time. Each "Dividing by" sheet uses only that number, with answers from 1 to 12. Set "Answers up to" to 10 if your class has only learned the tables to 10, and choose "In order first" so students see 7, 14, 21… before the problems are mixed. Practising the matching times table the day before helps, because every division fact is a multiplication fact read backwards.',
+      'When two or three divisors are secure, open Mixed division facts and tick only those divisors under "Divide by". The 100-problem timed test uses the same facts in rows. Keep it for after students are accurate, and reuse one sheet code a week apart so the score shows real progress. Facts with remainders (÷2 to ÷9, every answer from 1 to 9 with something left over) is the bridge into long division.',
+      'For long division, the 2-digit and 3-digit by 1-digit sheets always divide evenly, so students can check each answer by multiplying. Then move to With remainders, where every problem has one, and to the 4-digit and mixed-length sheets. The 2-digit divisor sheets (grade 5) never use 20, 30 or other multiples of ten, so each quotient digit needs a real estimate.',
     ],
     faq: [
-      ['What are the steps of long division?', 'Divide, multiply, subtract, bring down, and repeat until there are no digits left to bring down. Whatever is left over at the end is the remainder.'],
-      ['How do I write a remainder?', 'Most elementary classes write it after the quotient with an R, as in 47 R3. Older students also learn to write it as a fraction (47 3/7) or a decimal.'],
-      ['Can I print long division without remainders?', 'Yes. The two- and three-digit long division sheets divide evenly. The remainder sheets always have one.'],
+      ['Can I print long division without remainders?', 'Yes. The 2-digit and 3-digit by 1-digit long division sheets always divide evenly. The With remainders sheets always have one. The 4-digit, mixed-length and 2-digit divisor sheets mix both.'],
+      ['Does the answer key show the working?', 'The key shows each quotient, with any remainder written after an R (for example 47 R3). It does not show the steps, so students can still be asked to show their own work on the sheet.'],
+      ['How do I print the same sheet again?', 'Every sheet has a code printed at the bottom, such as "Sheet HCLVMD". Use "Copy link to this sheet" before printing, and the link brings back the same problems and answer key later, for a retest or for a student who was absent.'],
     ],
   },
   {

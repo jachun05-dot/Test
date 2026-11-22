@@ -9,6 +9,23 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const FORMAT_CODES = { vertical: 'v', horizontal: 'h', longdiv: 'l', clock: 'c' };
 const FORMAT_FROM_CODE = Object.fromEntries(Object.entries(FORMAT_CODES).map(([k, v]) => [v, k]));
 
+// The page ships the Background menu with "None" only, so the same 16 border names are not
+// part of every page's text. The choices are added here, grouped by season as before.
+function fillBackgrounds(form) {
+  const sel = form && form.elements.bg;
+  if (!sel || sel.options.length > 1) return;
+  const uk = sel.dataset.uk === '1';
+  for (const season of [...new Set(Object.values(BACKGROUNDS).map((b) => b.season))]) {
+    const group = document.createElement('optgroup');
+    group.label = season;
+    for (const [id, b] of Object.entries(BACKGROUNDS)) {
+      if (b.season !== season) continue;
+      group.append(new Option(uk ? b.label.replace(/\bcolor\b/g, 'colour') : b.label, id));
+    }
+    sel.append(group);
+  }
+}
+
 function readJson(id) {
   const el = document.getElementById(id);
   if (!el) return null;
@@ -108,6 +125,7 @@ function upgradeBorders(root) {
 function initMaker(root, cfg) {
   const sheets = $('#sheets', root);
   const form = $('#opts', root);
+  fillBackgrounds(form);
   const codeEl = $('#sheet-code', root);
   const status = $('#status', root);
 

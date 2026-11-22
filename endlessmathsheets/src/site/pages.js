@@ -3,7 +3,6 @@ import { esc, toLine } from '../engine/render.js';
 import { makeWorksheet, formatsFor } from '../engine/index.js';
 import { hashString, seedToCode, makeRng } from '../engine/rng.js';
 import { GENERATORS } from '../engine/generators.js';
-import { BACKGROUNDS } from '../engine/backgrounds.js';
 import { CONTROLS, FORMAT_LABELS } from '../content/worksheets.js';
 import { GRADE_MORE, YEAR_MORE } from '../content/levels.js';
 import { workedExample } from './explain.js';
@@ -227,13 +226,15 @@ function exampleTextUncached(ws) {
   return out.join(' ').replace(/\( /g, '(').replace(/ \)/g, ')').replace(/(\d) \(/g, '$1(').replace(/\^(\d)/g, (m, d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
 }
 
-function card(ctx, ws, { showCat = false } = {}) {
+// `note` (a hub's cardNote) adds the sheet's standards and one line on what sets it apart.
+function card(ctx, ws, { showCat = false, note = null } = {}) {
   const L = ctx.link;
   const cat = ctx.catBySlug[ws.cat];
+  const line = note && note(ws);
   return `<li><a class="card" href="${L(`/${ws.slug}/`)}">
 <span class="card-title">${esc(showCat ? ws.title.replace(/ Worksheets.*$/, '') : ws.card)}</span>
-<span class="card-ex" aria-hidden="true">${esc(exampleText(ws))}</span>
-<span class="card-meta">${esc(levelText(ws))}${showCat ? ` · ${esc(cat.name)}` : ''}</span>
+<span class="card-ex" aria-hidden="true">${esc(exampleText(ws))}</span>${line ? `\n<span class="card-note">${esc(line)}</span>` : ''}
+<span class="card-meta">${esc(levelText(ws))}${showCat ? ` · ${esc(cat.name)}` : ''}${note && ws.std && ws.std.length ? ` · ${esc(ws.std.join(', '))}` : ''}</span>
 </a></li>`;
 }
 
@@ -287,12 +288,8 @@ function optionsForm(ws, cfg, preview) {
   }
   for (const id of ws.controls) fields.push(controlField(CONTROLS[id], ws.params[CONTROLS[id].id]));
   fields.push(`<div class="field"><label for="o-paper">Paper</label><select id="o-paper" name="paper"><option value="letter"${ws.paper === 'a4' ? '' : ' selected'}>US Letter</option><option value="a4"${ws.paper === 'a4' ? ' selected' : ''}>A4</option></select></div>`);
-  fields.push(`<div class="field"><label for="o-bg">Background</label><select id="o-bg" name="bg"><option value="" selected>None (saves ink)</option>${[...new Set(Object.values(BACKGROUNDS).map((b) => b.season))]
-    .map((season) => `<optgroup label="${esc(season)}">${Object.entries(BACKGROUNDS)
-      .filter(([, b]) => b.season === season)
-      .map(([id, b]) => `<option value="${id}">${esc(ws.locale === 'uk' ? b.label.replace(/\bcolor\b/g, 'colour') : b.label)}</option>`)
-      .join('')}</optgroup>`)
-    .join('')}</select></div>`);
+  // Only "None" is in the HTML; app.js adds the borders (grouped by season) when the maker starts.
+  fields.push(`<div class="field"><label for="o-bg">Background</label><select id="o-bg" name="bg"${ws.locale === 'uk' ? ' data-uk="1"' : ''}><option value="" selected>None (saves ink)</option></select></div>`);
   fields.push(`<div class="field checks"><label class="check"><input type="checkbox" name="key" id="o-key" checked><span>Print the answer key</span></label><label class="check"><input type="checkbox" name="name" id="o-name" checked><span>Name and date line</span></label></div>`);
   fields.push(`<div class="field code"><span>Sheet code <b id="sheet-code">${seedToCode(cfg.seed)}</b></span><button type="button" class="link-btn" id="btn-link">Copy link to this sheet</button><span class="status" id="status" role="status" aria-live="polite"></span></div>`);
   return `<form id="opts" class="opts-form" autocomplete="off">${fields.join('')}</form>`;
@@ -557,7 +554,7 @@ export function categoryPage(ctx, cat) {
       const items = list.filter((w) => w.group === g);
       if (!items.length) return '';
       const heading = cat.groups.length > 1 ? `<h2>${esc(g)}</h2>` : '';
-      return `<section class="ws-group">${heading}<ul class="cards">${items.map((w) => card(ctx, w)).join('')}</ul></section>`;
+      return `<section class="ws-group">${heading}<ul class="cards">${items.map((w) => card(ctx, w, { note: cat.cardNote })).join('')}</ul></section>`;
     })
     .join('');
   const quick = quickFor(ctx, path, list);
