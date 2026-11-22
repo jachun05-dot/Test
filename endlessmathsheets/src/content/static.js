@@ -9,9 +9,9 @@ export function staticPages(site, worksheetCount, updated, guideCount = 0) {
       description: 'Endless Math Sheets makes free printable math worksheets with answer keys and step-by-step teaching guides for kindergarten through 7th grade.',
       body: `<p>Endless Math Sheets is a free collection of ${worksheetCount} math worksheet makers and ${guideCount} teaching guides for kindergarten through 7th grade, plus A4 maths worksheets for schools in the UK and Australia. Each worksheet creates a new set of problems every time you click, so a class never runs out of practice and no two students need the same sheet.</p>
 <h2>Who runs the site</h2>
-<p>Endless Math Sheets is run by the Endless Math Sheets team, a small independent publisher. We are not part of a school district, a textbook company or a tutoring business, and nobody pays us to feature a product. The team writes the worksheet rules and the teaching guides, builds the site and answers every email sent to <a href="mailto:${email}">${email}</a>.</p>
+<p>Endless Math Sheets is an independent publisher. We are not part of a school district, a textbook company or a tutoring business, and nobody pays us to feature a product. We write the worksheet rules and the teaching guides, build the site and read every email sent to <a href="mailto:${email}">${email}</a>.</p>
 <h2>Why we made it</h2>
-<p>Most free worksheets online are fixed PDFs. Once a class has done the sheet, it's used up, and the answers are easy to find. Teachers and parents told us the same thing again and again: they wanted more practice on exactly the skill a child is working on, such as two-digit subtraction where every problem needs regrouping, without hunting through dozens of sites. Endless Math Sheets is built around that idea: one precise skill per worksheet, unlimited versions, and an answer key for every one.</p>
+<p>Most free worksheets online are fixed PDFs. Once a class has done the sheet, it's used up, and the answers are easy to find. What a child usually needs is more practice on exactly the skill they are working on, such as two-digit subtraction where every problem needs regrouping, without hunting through dozens of sites. Endless Math Sheets is built around that idea: one precise skill per worksheet, unlimited versions, and an answer key for every one.</p>
 <h2>How the worksheets are made</h2>
 <p>Every worksheet follows a precise rule. On the two-digit subtraction with regrouping sheet, every problem needs regrouping; on the subtracting across zeros sheet, every starting number has a zero in the right place; long division sheets that promise no remainders never produce one. Problems are generated in your browser from those rules, and the answer key is calculated from the same numbers.</p>
 <p>Each sheet has a short code printed in the corner. Copy the link to a sheet and you can print exactly the same problems again later, which is handy for retakes and for sharing with other teachers.</p>
@@ -41,7 +41,7 @@ export function staticPages(site, worksheetCount, updated, guideCount = 0) {
       title: 'Contact | Endless Math Sheets',
       heading: 'Contact',
       description: 'Contact Endless Math Sheets with questions, corrections or requests for new printable math worksheets.',
-      body: `<p>Questions, corrections and worksheet requests are welcome. Email <a href="mailto:${email}">${email}</a>. The Endless Math Sheets team reads every message and replies within 3 business days.</p>
+      body: `<p>Questions, corrections and worksheet requests are welcome. Email <a href="mailto:${email}">${email}</a>. We read every message and reply within 3 business days.</p>
 <h2>What happens next</h2>
 <p>When you report a mistake, we recreate your sheet from its code, check it, and fix the rule or the text if something is wrong. Fixes usually go live within a week, and we will write back to say what changed. Worksheet requests go on our list; the ones asked for most often are added first.</p>
 <h2>Reporting a mistake</h2>

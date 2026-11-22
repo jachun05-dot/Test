@@ -21,6 +21,7 @@ function divisionCardNote(ws) {
 const ALL_CATEGORIES = [
   {
     slug: 'addition',
+    byline: true,
     tile: 'addition/2-digit-with-regrouping',
     name: 'Addition',
     title: 'Addition Worksheets',
@@ -91,6 +92,7 @@ const ALL_CATEGORIES = [
   },
   {
     slug: 'division',
+    byline: true,
     tile: 'division/dividing-by-7',
     name: 'Division',
     title: 'Division Worksheets',
@@ -112,6 +114,7 @@ const ALL_CATEGORIES = [
   },
   {
     slug: 'fractions',
+    byline: true,
     tile: 'fractions/adding-unlike-denominators',
     name: 'Fractions',
     title: 'Fraction Worksheets',

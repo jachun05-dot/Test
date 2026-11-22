@@ -436,7 +436,37 @@ function divisorExtras(ws) {
 
 // Times-table pages with extra notes: the 12 facts (marking the ones already known
 // from the 1s, 2s, 5s and 10s, or from a smaller table), common mistakes and a warm-up.
+// Clock pages: where the minute hand points at each step the sheet uses (30, 15 or 5
+// minutes, reading pages only), worked out from the step, then common mistakes and a warm-up.
+function clockExtras(ws) {
+  const uk = ws.locale === 'uk';
+  const step = ws.params.step;
+  const name = (m) => {
+    if (m === 0) return "o'clock";
+    if (m === 15) return 'quarter past';
+    if (m === 30) return 'half past';
+    if (m === 45) return 'quarter to';
+    return uk ? (m < 30 ? `${m} past` : `${60 - m} to`) : '';
+  };
+  let glance = '';
+  if (ws.params.mode === 'read' && [30, 15, 5].includes(step)) {
+    const items = [];
+    for (let m = 0; m < 60; m += step) {
+      const said = name(m);
+      items.push(`<li><b>${m === 0 ? 12 : m / 5} → ${String(m).padStart(2, '0')} min</b>${said ? `<span>${said}</span>` : ''}</li>`);
+    }
+    glance = `<h2>Where the minute hand points</h2>
+<p>${uk ? 'Each number on the clock face is 5 minutes.' : 'Each number on the clock is 5 minutes.'} These are the ${60 / step} positions used on this sheet, from the 12 round to the ${(60 - step) / 5 || 12}.</p>
+<ul class="tt-glance">${items.join('')}</ul>\n`;
+  }
+  return `${glance}<h2>Mistakes to watch for</h2>
+<ul>${ws.mistakes.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
+<h2>Two-minute warm-up</h2>
+<p>${esc(ws.warmup)}</p>`;
+}
+
 function tableExtras(ws) {
+  if (ws.gen === 'clock' && ws.mistakes) return clockExtras(ws);
   if (ws.divisor) return divisorExtras(ws);
   if (!ws.table) return '';
   const n = ws.table;
@@ -560,7 +590,7 @@ export function categoryPage(ctx, cat) {
   const quick = quickFor(ctx, path, list);
   const main = `<main id="main" class="wrap hub">
 ${crumbs(ctx, crumbItems)}
-<header class="hub-head"><h1>${esc(cat.title)}</h1><p class="lede">${esc(cat.lede)}</p><p class="count">${list.length} worksheet makers · answer keys included · no sign-up</p></header>
+<header class="hub-head"><h1>${esc(cat.title)}</h1><p class="lede">${esc(cat.lede)}</p><p class="count">${list.length} worksheet makers · answer keys included · no sign-up</p>${cat.byline ? `<p class="byline">Made and checked by Endless Math Sheets, an independent publisher. Every answer key is calculated by the same code that makes the problems. <a href="${ctx.link('/about/')}">About us</a></p>` : ''}</header>
 ${quick ? quick.html : ''}
 ${groups}
 ${cat.slug === 'maths' ? yearStrip(ctx, 'Worksheets by year') : ''}

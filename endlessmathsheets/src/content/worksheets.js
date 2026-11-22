@@ -1901,4 +1901,90 @@ ws({
 
 // Drafts stay out of the live build unless EMS_DRAFTS=1.
 const SHOW_DRAFTS = typeof process !== 'undefined' && process.env && process.env.EMS_DRAFTS === '1';
+// Clock pages (2026-11-23): the mistakes teachers see at each step, and a short warm-up.
+// The page also lists where the minute hand points for 30-, 15- and 5-minute steps (pages.js).
+const CLOCK_MORE = {
+  'telling-time/hour': {
+    mistakes: [
+      'Reading the minute hand as the hour. When both hands point at numbers, the short hand is the hour and the long hand is on the 12.',
+      'Writing 3:12 because the minute hand points at the 12. On the hour the minutes are 00, so the time is 3:00.',
+      'Counting the hours the wrong way round the clock. Trace the direction the hands turn with a finger before reading.',
+    ],
+    warmup: 'Arm clocks: call out an hour and the class holds one arm straight up for the minute hand and points the other at the hour. Then you point and the class names the time.',
+  },
+  'telling-time/half-hour': {
+    mistakes: [
+      'Reading 4:30 as 5:30 because the hour hand is close to the 5. Until the hand reaches the 5, the hour is still 4.',
+      'Writing half past 4 as 4:6, from the number the minute hand points at. Half an hour is 30 minutes, so the time is 4:30.',
+      'Drawing the hour hand right on the number at half past. It belongs halfway between the two numbers.',
+    ],
+    warmup: 'Set a paper plate clock to an o\'clock time, then move the minute hand slowly round to the 6 while the class watches the hour hand creep halfway to the next number. Ask: "What time is it now?"',
+  },
+  'telling-time/quarter-hour': {
+    mistakes: [
+      'Reading the minute hand on the 3 as 3 minutes. Each number on the clock stands for 5 minutes, so the 3 means 15.',
+      'Calling 2:45 "quarter to 2". Quarter to looks ahead to the next hour, so 2:45 is quarter to 3.',
+      'Reading the hour from the nearer number at 2:45. The hour hand is almost at the 3 but has not reached it, so the hour is 2.',
+    ],
+    warmup: 'Fold a paper circle into quarters and write 12, 3, 6 and 9 on the folds. Call out "o\'clock", "quarter past", "half past" and "quarter to" and have students point to where the minute hand goes.',
+  },
+  'telling-time/5-minutes': {
+    mistakes: [
+      'Reading the number the minute hand points at as the minutes, so the hand on the 7 becomes 7 minutes. Count by 5s: 7 × 5 = 35.',
+      'Saying "5" at the 12 when skip counting, which makes every answer 5 minutes too large. The 12 is 0 minutes and the 1 is 5.',
+      'Reading 8:55 as 9:55 because the hour hand is right next to the 9. Check whether the hour hand has passed the number yet.',
+    ],
+    warmup: 'Skip count by 5s round the clock as a class, pointing to each number from 1 to 12. Then point to numbers at random and have students call out the minutes ("8: 40").',
+  },
+  'telling-time/1-minute': {
+    mistakes: [
+      'Counting every small mark from the 12. Count by 5s to the last number first, then count on: for 2:37, 35 at the 7 and two more marks.',
+      'Writing minutes under 10 without the zero, such as 9:8 for 9:08.',
+      'Counting the mark at the number as one more minute. At 2:37, start from 35 at the 7 and count the marks after it: 36, 37.',
+    ],
+    warmup: 'Write a time such as 4:23 on the board and have students say it in two steps: "20 by fives, then 3 more." Then show a clock and ask for the two steps the other way round.',
+  },
+  'telling-time/drawing-clock-hands': {
+    mistakes: [
+      'Drawing both hands the same length, so the clock can be read two ways. The minute hand should be clearly longer.',
+      'Putting the hour hand exactly on the hour number for times like 6:30 or 6:45. Unless the time is on the hour, it sits partway to the next number.',
+      'Pointing the minute hand at the number of minutes, such as the 10 for 2:10. Ten minutes is the 2 on the clock.',
+    ],
+    warmup: 'Call out a time and have students draw only the minute hand on a mini whiteboard clock. Check every board, then call the time again and have them add the hour hand.',
+  },
+  'maths/telling-the-time-oclock-and-half-past': {
+    mistakes: [
+      'Mixing up the hands. The long hand shows the minutes and the short hand shows the hour; colouring them differently on a practice clock helps.',
+      'Reading half past 4 as half past 5 because the hour hand is close to the 5. Until it reaches the 5, the hour is still 4.',
+      'Drawing the hour hand on the number at half past. It belongs halfway between the two numbers.',
+    ],
+    warmup: 'Children stand and use their arms as clock hands. Call out o\'clock and half past times: the long arm points up for o\'clock and down for half past, and the short arm finds the hour.',
+  },
+  'maths/telling-the-time-quarter-past-and-quarter-to': {
+    mistakes: [
+      'Calling 2:45 "quarter to 2". Quarter to counts towards the next hour, so it is quarter to 3.',
+      'Pointing the minute hand at the 1 for quarter past because a quarter sounds small. A quarter of the clock face is 15 minutes, which is the 3.',
+      'Muddling past and to on a small clock. Past times are on the right-hand side (12 round to 6); to times are on the left (6 back round to 12).',
+    ],
+    warmup: 'Draw a large circle, split it into quarters and label the right half "past" and the left half "to". Call out quarter past, half past, quarter to and o\'clock; children point to where the minute hand goes.',
+  },
+  'maths/telling-the-time-5-minutes': {
+    mistakes: [
+      'Saying "35 past" instead of "25 to". After half past, times are said as minutes to the next hour.',
+      'Counting the wrong way for to times. For 20 to 6, count back from the 12 in fives: 5, 10, 15, 20 lands on the 8.',
+      'Using the hour that has passed for to times. At 20 to 6 the hour hand is between 5 and 6, but the time is said with the 6.',
+    ],
+    warmup: 'Count in fives clockwise from the 12 to half past, then switch and count "25 to, 20 to, 15 to…" back round to the 12. Repeat with children pointing on their own clocks.',
+  },
+  'maths/telling-the-time-to-the-minute': {
+    mistakes: [
+      'Counting every small mark from the 12 instead of counting in fives to the last number, which is slow and easy to lose track of.',
+      'Using past for every time, such as 48 minutes past 7. After half past, say the minutes to the next hour: 12 minutes to 8.',
+      'Forgetting to add 12 to the hour for an afternoon or evening time on the 24-hour clock: 7:48 in the evening is 19:48.',
+    ],
+    warmup: 'Show a clock at a time to the minute. Children write it three ways on mini whiteboards: in words, as a 12-hour time and as a 24-hour time (you say morning or evening).',
+  },
+};
+for (const w of W) if (CLOCK_MORE[w.slug]) Object.assign(w, CLOCK_MORE[w.slug]);
+
 export const WORKSHEETS = SHOW_DRAFTS ? W : W.filter((w) => !w.draft);

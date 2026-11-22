@@ -82,3 +82,30 @@ test('division hub cards carry standards and a line from the sheet settings; bor
   for (const file of htmlFiles(DIST)) assert.doesNotMatch(readFileSync(file, 'utf8'), /<optgroup/, `${file} ships border names`);
   assert.doesNotMatch(readFileSync(join(DIST, 'addition', 'index.html'), 'utf8'), /card-note/, 'other hubs unchanged');
 });
+
+test('clock pages carry their own mistakes and warm-up; minute-hand positions follow the step', async () => {
+  const { WORKSHEETS } = await import('../src/content/worksheets.js');
+  const clocks = WORKSHEETS.filter((w) => w.gen === 'clock' && !w.draft);
+  assert.equal(clocks.length, 10);
+  const lines = new Set();
+  for (const w of clocks) {
+    assert.equal(w.mistakes.length, 3, w.slug);
+    for (const m of [...w.mistakes, w.warmup]) { assert.ok(!lines.has(m), `repeated: ${m}`); lines.add(m); }
+    const html = readFileSync(join(DIST, w.slug, 'index.html'), 'utf8');
+    assert.match(html, /Mistakes to watch for/);
+    const pos = (html.match(/<h2>Where the minute hand points<\/h2>[\s\S]*?<\/ul>/) || [''])[0];
+    const want = w.params.mode === 'read' && [30, 15, 5].includes(w.params.step) ? 60 / w.params.step : 0;
+    assert.equal((pos.match(/<li>/g) || []).length, want, w.slug);
+  }
+  const uk = readFileSync(join(DIST, 'maths', 'telling-the-time-5-minutes', 'index.html'), 'utf8');
+  assert.match(uk, /9 → 45 min<\/b><span>quarter to/);
+  assert.match(uk, /7 → 35 min<\/b><span>25 to/);
+});
+
+test('operator line on the three trial hubs only; About makes no claims it cannot show', () => {
+  for (const h of ['division', 'addition', 'fractions']) assert.match(readFileSync(join(DIST, h, 'index.html'), 'utf8'), /class="byline"/);
+  assert.doesNotMatch(readFileSync(join(DIST, 'subtraction', 'index.html'), 'utf8'), /class="byline"/);
+  const about = readFileSync(join(DIST, 'about', 'index.html'), 'utf8');
+  assert.doesNotMatch(about, /again and again|\bteam\b/i);
+  assert.doesNotMatch(readFileSync(join(DIST, 'contact', 'index.html'), 'utf8'), /\bteam\b/i);
+});
