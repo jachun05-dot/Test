@@ -80,5 +80,33 @@ test('division hub cards carry standards and a line from the sheet settings; bor
   for (const w of sheets) assert.ok(html.includes(w.std.join(', ')), `${w.slug} standards shown`);
   assert.match(cat.cardNote(sheets.find((w) => w.slug === 'division/dividing-by-7')), /^7, 14 … 84 ÷ 7/);
   for (const file of htmlFiles(DIST)) assert.doesNotMatch(readFileSync(file, 'utf8'), /<optgroup/, `${file} ships border names`);
-  assert.doesNotMatch(readFileSync(join(DIST, 'addition', 'index.html'), 'utf8'), /card-note/, 'other hubs unchanged');
+  assert.doesNotMatch(readFileSync(join(DIST, 'subtraction', 'index.html'), 'utf8'), /card-note/, 'hubs without a cardNote unchanged');
+});
+
+test('addition and fractions hub card lines are distinct and match what the generators make', async () => {
+  const { CATEGORIES } = await import('../src/content/categories.js');
+  const { WORKSHEETS } = await import('../src/content/worksheets.js');
+  const { GENERATORS } = await import('../src/engine/generators.js');
+  const { makeRng } = await import('../src/engine/rng.js');
+  for (const slug of ['addition', 'fractions']) {
+    const cat = CATEGORIES.find((c) => c.slug === slug);
+    const sheets = WORKSHEETS.filter((w) => w.cat === slug && !w.draft);
+    const notes = sheets.map((w) => cat.cardNote(w));
+    assert.ok(notes.every(Boolean), `${slug}: every card has a line`);
+    assert.equal(new Set(notes).size, notes.length, `${slug}: every card line differs`);
+    const html = readFileSync(join(DIST, slug, 'index.html'), 'utf8');
+    assert.equal((html.match(/class="card-note"/g) || []).length, sheets.length);
+  }
+  const val = (x) => Number(x && x.t === 'b' ? x.a[0].v : x && x.t ? x.v : x);
+  const fr = (parts) => parts.filter((t) => t.t === 'f').map((f) => ({ n: val(f.n), d: val(f.d), w: f.w ? Number(f.w) : 0 }));
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  const probs = (s) => { const w = WORKSHEETS.find((x) => x.slug === `fractions/${s}`); return GENERATORS[w.gen].generate(makeRng(7), w.params, 400); };
+  for (const p of probs('mixed-numbers-to-improper-fractions-grade-4')) { const [q] = fr(p.parts); assert.ok(q.d >= 2 && q.d <= 6 && q.w >= 1 && q.w <= 5); }
+  for (const p of probs('mixed-numbers-to-improper-fractions-grade-5')) { const [q] = fr(p.parts); assert.ok(q.d >= 2 && q.d <= 12 && q.w >= 1 && q.w <= 9); }
+  for (const p of probs('adding-unlike-denominators')) { const [a, b] = fr(p.parts); assert.ok(a.d !== b.d && (a.d * b.d) / gcd(a.d, b.d) <= 60); }
+  for (const s of ['adding-like-denominators', 'subtracting-like-denominators', 'adding-mixed-numbers']) for (const p of probs(s)) { const [a, b] = fr(p.parts); assert.ok(a.d === b.d && a.d >= 2 && a.d <= 12, s); }
+  for (const p of probs('adding-mixed-numbers')) { const [a, b] = fr(p.parts); assert.ok(a.w >= 1 && a.w <= 9 && b.w >= 1 && b.w <= 9); }
+  for (const p of probs('equivalent-fractions')) { const [a] = fr(p.parts); assert.ok(a.d >= 2 && a.d <= 12); }
+  assert.ok(probs('comparing-fractions').some((p) => p.parts.some((t) => t.t === 'b' && t.a[0].v === '=')), 'some equal pairs');
+  for (const p of probs('multiplying-fractions-by-whole-numbers')) { const w = Number(p.parts.find((t) => t.t === 'n').v); assert.ok(w >= 2 && w <= 12); }
 });

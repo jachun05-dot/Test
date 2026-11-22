@@ -18,6 +18,39 @@ function divisionCardNote(ws) {
   return `${digits} ÷ ${span(p.divisor)}${p.noRound ? ' (no multiples of 10)' : ''}, ${rem}`;
 }
 
+// Addition hub card line, from the sheet's params.
+function additionCardNote(ws) {
+  const p = ws.params || {};
+  const r = (x) => `${x[0]}–${x[1]}`;
+  if (ws.gen === 'missing') return `Find the missing number, sums up to ${p.max}`;
+  if (ws.formats && ws.formats.join() === 'horizontal') return `${ws.counts.join(' or ')} facts in rows, numbers ${r(p.a)}`;
+  if (p.addends === 3) return `Three numbers ${r(p.a)}, sums up to ${p.sum[1]}`;
+  if (p.sum) return `Sums from ${p.sum[0]} to ${p.sum[1]}`;
+  const carry = { none: 'no column adds to ten or more', required: 'every problem carries at least once' }[p.regroup] || 'some problems carry, some do not';
+  if (p.a[1] < 10 && p.b[1] < 10) return `Both numbers ${r(p.a)}, sums up to ${p.a[1] + p.b[1]}`;
+  return `${r(p.a)} + ${r(p.b)}, ${carry}`;
+}
+
+// Fractions hub card lines. The generators take no params, so each line restates what the
+// generator code does (src/engine/generators.js); tests/build.test.js samples sheets to hold them to it.
+const FRACTION_NOTES = {
+  'equivalent-fractions': 'Fill in the missing top or bottom number, denominators from 2 to 12',
+  'simplifying-fractions': 'Reduce to lowest terms; every answer has a denominator from 2 to 12',
+  'comparing-fractions': 'Circle <, > or =; a few pairs are equal',
+  'improper-fractions-to-mixed-numbers': 'Improper to mixed, with a grade 4, 5 or 6 level',
+  'mixed-numbers-to-improper-fractions': 'Mixed to improper, with a grade 4, 5 or 6 level',
+  'mixed-numbers-to-improper-fractions-grade-4': 'Denominators 2–6, whole numbers 1–5',
+  'mixed-numbers-to-improper-fractions-grade-5': 'Denominators 2–12, whole numbers 1–9',
+  'adding-like-denominators': 'Same denominator from 2 to 12',
+  'subtracting-like-denominators': 'Same denominator, larger fraction first',
+  'adding-mixed-numbers': 'Whole numbers 1–9, same denominator in each problem',
+  'adding-unlike-denominators': 'Different denominators, common denominator at most 60',
+  'subtracting-unlike-denominators': 'Different denominators, larger fraction first',
+  'multiplying-fractions-by-whole-numbers': 'Whole numbers 2–12, in either order',
+  'multiplying-fractions': 'Two fractions in simplest form, denominators 2–12',
+  'dividing-fractions': 'Two fractions in simplest form, answers simplified',
+};
+
 const ALL_CATEGORIES = [
   {
     slug: 'addition',
@@ -26,15 +59,17 @@ const ALL_CATEGORIES = [
     title: 'Addition Worksheets',
     lede: 'From adding within 5 to five-digit sums. Every sheet is generated fresh and prints with its answer key.',
     groups: ['Facts', 'Multi-digit', 'Practice formats'],
+    cardNote: additionCardNote,
+    guideTitle: 'A teaching order with these sheets',
     guide: [
-      'Children usually learn addition in three stages. First come the facts: sums within 10, then within 20, until all single-digit sums can be recalled without counting. Next comes multi-digit addition without regrouping, which teaches the habit of adding one place value at a time. Last comes regrouping (carrying), where a column adds up to 10 or more and a new ten, hundred or thousand is made.',
-      'Use the stacked format for anything with two or more digits. Lining numbers up by place value is half of the skill, and a printed column layout makes alignment errors easy to spot. The in-a-row format suits facts practice and mental math.',
-      'Speed comes after accuracy. When a child gets most problems right without counting on fingers, a timed sheet with the same facts is a good way to build fluency and to see progress from week to week.',
+      'Start with Within 5 and Within 10, where every sum stays small enough to check on fingers or a ten frame. Within 20 and Single-digit facts come next; the second keeps both numbers from 0 to 9, so it practises exactly the facts students must know by heart. Three numbers (sums up to 20) is a good test of whether a student looks for a make-ten pair instead of adding left to right.',
+      'For two-digit work, the order on this page is the order to teach: 2-digit + 1-digit, then 2-digit with no regrouping (no column ever adds to ten or more), then with regrouping, where every problem carries at least once. Use the Stacked layout so the columns line up, and switch to In a row later for mental-math practice with the same numbers. The 3-digit sheets repeat the same no-regrouping then regrouping step one place value higher.',
+      'Missing addend (sums up to 20) turns a fact around: 7 + ▢ = 12 asks students to think in subtraction. The 100-problem timed test uses facts from 0 + 0 to 10 + 10 in rows. Give it only after a student is accurate, and reprint the same sheet code a week later so the score compares like with like.',
     ],
     faq: [
-      ['What order should addition skills be taught in?', 'A common sequence is: adding within 5, within 10, within 20, two-digit plus one-digit, two-digit without regrouping, two-digit with regrouping, three-digit, and then four or more digits. The worksheets on this page are listed in that order.'],
-      ['What is regrouping in addition?', 'Regrouping, also called carrying, happens when the digits in one column add up to 10 or more. Ten ones become one ten, so a 1 is written at the top of the next column to the left.'],
-      ['Do these worksheets include answer keys?', 'Yes. Every worksheet prints with a matching answer key on a separate page. Untick "Answer key" before printing if you only want the problems.'],
+      ['What order should addition skills be taught in?', 'Within 5, within 10, within 20, then two-digit plus one-digit, two-digit without and with regrouping, three-digit, and four or five digits. The worksheets on this page are listed in that order.'],
+      ['Can I print two-digit addition with no carrying at all?', 'Yes. On the "no regrouping" sheets no column ever adds up to ten or more. On the "with regrouping" sheets every problem carries at least once. The 4-digit and 5-digit sheets use any numbers, so most problems carry somewhere.'],
+      ['How do I print the same sheet again?', 'Every sheet has a code printed at the bottom. Use "Copy link to this sheet" before printing; the link brings back the same problems and answer key, which is handy for a retest or a student who was absent.'],
     ],
   },
   {
@@ -117,15 +152,17 @@ const ALL_CATEGORIES = [
     title: 'Fraction Worksheets',
     lede: 'Equivalent fractions, simplifying, comparing, and all four operations with fractions and mixed numbers.',
     groups: ['Fraction sense', 'Adding and subtracting', 'Multiplying and dividing'],
+    cardNote: (ws) => FRACTION_NOTES[ws.slug.split('/')[1]] || null,
+    guideTitle: 'A teaching order with these sheets',
     guide: [
-      'Fraction work starts with what a fraction means: equivalent fractions, simplifying and comparing. Those ideas carry the rest of the topic. Adding fractions with unlike denominators, for example, is really just rewriting them as equivalent fractions first.',
-      'Answer keys show each answer in simplest form. When the unsimplified answer is different, the key shows both, as in 10/8 = 1 1/4, so you can accept either form depending on what your students have learned.',
-      'Fraction bars, number lines and area models make each operation easier to picture. Pair a few problems from each sheet with a drawing before moving to symbols only.',
+      'Begin with Equivalent fractions: each problem gives a fraction and asks for the missing top or bottom number of an equal one, which is the skill every later sheet leans on. Simplifying fractions runs the same idea backwards, and Comparing fractions mixes in a few equal pairs so students cannot assume one side is always bigger.',
+      'The mixed-number sheets have a Level menu. Grade 4 keeps denominators from 2 to 6 and whole numbers from 1 to 5; grade 5 goes up to 12 and 9; grade 6 up to 20 and 12. Practise both directions, improper to mixed and mixed to improper, before adding mixed numbers.',
+      'For operations, teach like denominators first, then Adding mixed numbers, then unlike denominators, where the common denominator is never more than 60. Fraction × whole number comes before Multiplying fractions. The answer key shows the simplified answer, and when that differs from the raw result it shows both (10/8 = 1 1/4), so you can mark either form.',
     ],
     faq: [
-      ['Are answers simplified?', 'Yes. Answers appear in simplest form, and improper fractions are written as mixed numbers. If the unsimplified answer is different, the key shows it too.'],
-      ['How do you add fractions with different denominators?', 'Find a common denominator, rewrite both fractions with it, add the numerators, and simplify. For 1/4 + 1/6, the least common denominator is 12, so 3/12 + 2/12 = 5/12.'],
-      ['What does "keep, change, flip" mean?', 'It is a reminder for dividing fractions: keep the first fraction, change ÷ to ×, and flip the second fraction to its reciprocal.'],
+      ['Are answers simplified?', 'Yes. Answers appear in simplest form, and improper fractions are written as mixed numbers. If the unsimplified answer is different, the key shows it too, as in 10/8 = 1 1/4.'],
+      ['Can I make the mixed-number sheets easier?', 'Yes. Set Level to grade 4 for denominators from 2 to 6 and whole numbers up to 5. Grade 6 goes up to denominators of 20.'],
+      ['How do I print the same sheet again?', 'Every sheet has a code printed at the bottom. Use "Copy link to this sheet" before printing; the link brings back the same problems and answer key, which is handy for a retest or a student who was absent.'],
     ],
   },
   {
