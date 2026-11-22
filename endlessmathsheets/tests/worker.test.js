@@ -12,6 +12,14 @@ test('www redirects permanently to the bare domain, keeping path and query', asy
   assert.equal(res.headers.get('location'), 'https://endlessmathsheets.com/fractions/?p=a4');
 });
 
+test('a missing trailing slash redirects permanently, not with the assets layer 307', async () => {
+  const moved = { ASSETS: { fetch: async () => new Response(null, { status: 307, headers: { location: '/division/' } }) } };
+  const res = await worker.fetch(new Request('https://endlessmathsheets.com/division'), moved);
+  assert.equal(res.status, 301);
+  assert.equal(res.headers.get('location'), '/division/');
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+});
+
 test('files come from the static assets with every security header', async () => {
   const res = await worker.fetch(new Request('https://endlessmathsheets.com/sitemap.xml'), env);
   assert.equal(await res.text(), 'file');

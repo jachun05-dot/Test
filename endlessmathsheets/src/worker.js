@@ -27,7 +27,11 @@ export default {
     if (url.pathname === '/csp-report') return cspReport(request);
     const entry = (request.method === 'GET' || request.method === 'HEAD') && OVERLAY[url.pathname];
     const upstream = entry ? overlayResponse(entry) : await env.ASSETS.fetch(request);
-    const response = new Response(upstream.body, upstream);
+    // The assets layer sends /division and /division/index.html to /division/ with a
+    // temporary 307. The move is permanent, so tell search engines that (301).
+    const response = upstream.status === 307 && upstream.headers.get('location')
+      ? new Response(null, { status: 301, headers: { location: upstream.headers.get('location') } })
+      : new Response(upstream.body, upstream);
     for (const [name, value] of Object.entries(HEADERS)) response.headers.set(name, value);
     return response;
   },
