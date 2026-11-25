@@ -81,8 +81,20 @@ Search Console(도메인 속성):
 | 11-24 | /multiplication/3-digit-by-3-digit/ | 크롤링됨-미생성 | — | 요청 ("색인 생성 요청됨" 확인) |
 | 11-24 | /telling-time/ | 크롤링됨-미생성 | 11-18 23:05 | 눌렀으나 곧바로 "할당량 초과" — 11-25에 요청됐는지 다시 확인 |
 
+| 11-25 | /telling-time/ (재확인) | 미등록 | 11-24 10:18 (요청 뒤 다시 크롤링) | 요청은 먹힘, 대기 |
+| 11-25 | /division/long-division-4-digit-by-1-digit/ | 크롤링됨-미생성 | 11-19 | 요청 |
+| 11-25 | /decimals/decimal-place-value/ | 크롤링됨-미생성 | 11-10 | 요청 |
+| 11-25 | /fractions/adding-unlike-denominators/ | 크롤링됨-미생성 | 11-05 | 요청 |
+| 11-25 | /decimals/adding-and-subtracting-decimals/ | 크롤링됨-미생성 | 11-21 | 요청 |
+| 11-25 | /subtraction/3-digit-with-regrouping/ | 크롤링됨-미생성 | 11-06 | 요청 |
+| 11-25 | /4th-grade-math-worksheets/ | 크롤링됨-미생성 | 11-18 | 요청 |
+| 11-25 | /integers/ | 크롤링됨-미생성 | 11-09 | 요청 |
+| 11-25 | /guides/long-division-steps/ | 크롤링됨-미생성 | 11-18 | 요청 |
+| 11-25 | /multiplication/12-times-table/, /fractions/simplifying-fractions/, /multiplication/4-times-table/, /fractions/multiplying-fractions/, /multiplication/multiples-of-10/, /rounding/mixed-places/, /fractions/equivalent-fractions/ | 등록되어 있음 | — | 안 누름 (7건) |
+
 - 11-24: 2건에서 할당량 초과로 멈췄다. 한도는 날짜가 아니라 최근 24시간 기준으로 보인다(11-23 오후 8건이 걸림).
-- 남은 목록은 /multiplication/12-times-table/ 부터 29개이고, 11-25 09:41에 이어서 누른다.
+- 11-25: 8건 요청(모두 접수 확인), 이미 등록된 7건은 건너뜀.
+- 남은 목록은 /division/long-division-3-digit-by-1-digit/ 부터 /division/dividing-by-3/ 까지 14개이고, 11-26 09:41에 이어서 누른다.
 
 - 허브 3개는 같은 날(11-23) 요청했다. 그래서 12/6 비교에서 요청 시점 차이는 변수가 아니다.
 - /division/의 차별화 배포(11-22 14:19 KST, Worker 버전 기록 05:19Z)는 마지막 크롤링(11-22 13:45) 뒤다. 요청 뒤 다시 크롤링하면 새 판을 처음 보게 된다.
