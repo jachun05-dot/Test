@@ -94,7 +94,22 @@ Search Console(도메인 속성):
 
 - 11-24: 2건에서 할당량 초과로 멈췄다. 한도는 날짜가 아니라 최근 24시간 기준으로 보인다(11-23 오후 8건이 걸림).
 - 11-25: 8건 요청(모두 접수 확인), 이미 등록된 7건은 건너뜀.
-- 남은 목록은 /division/long-division-3-digit-by-1-digit/ 부터 /division/dividing-by-3/ 까지 14개이고, 11-26 09:41에 이어서 누른다.
+- 11-25 남은 목록: /division/long-division-3-digit-by-1-digit/ 부터 /division/dividing-by-3/ 까지 14개(11-26에 이어 누름).
+
+| 요청일 | 주소 | 검사 상태 | 마지막 크롤링 | 누름 |
+|---|---|---|---|---|
+| 11-26 | /division/long-division-3-digit-by-1-digit/ | 크롤링됨-미생성 | 11-04 | 요청 (접수 확인) |
+| 11-26 | /multiplication/100-facts-timed-test/ | 크롤링됨-미생성 | 11-10 | 눌렀으나 접수 문구 미확인(도구 응답 끊김) — 11-27 재확인 |
+| 11-26 | /fractions/comparing-fractions/ | 크롤링됨-미생성 | 10-23 | 눌렀으나 접수 문구 미확인(도구 응답 끊김) — 11-27 재확인 |
+| 11-26 | /guides/addition-with-regrouping/ | 크롤링됨-미생성 | 11-18 | 요청 (접수 확인) |
+| 11-26 | /guides/equivalent-fractions/ | 크롤링됨-미생성 | 11-03 | 요청 (접수 확인) |
+| 11-26 | /multiplication/2-digit-by-1-digit/ | 크롤링됨-미생성 | 10-31 | 요청 (접수 확인) |
+| 11-26 | /rounding/nearest-10/ | 크롤링됨-미생성 | 11-09 | 요청 (접수 확인) |
+| 11-26 | /telling-time/quarter-hour/ | 크롤링됨-미생성 | 11-22 | 요청 (접수 확인) |
+| 11-26 | /multiplication/3-times-table/, /multiplication/2-times-table/, /division/long-division-4-digit-by-2-digit/, /fractions/mixed-numbers-to-improper-fractions/, /rounding/nearest-100/ | 등록되어 있음 | — | 안 누름 (5건) |
+
+- 11-26: 8건 누름(접수 확인 6, 미확인 2), 이미 등록된 5건은 건너뜀.
+- 남은 1개: /division/dividing-by-3/ (미등록, 마지막 크롤링 10-23). 11-27에 요청하고, 미확인 2건도 그때 다시 본다.
 
 - 허브 3개는 같은 날(11-23) 요청했다. 그래서 12/6 비교에서 요청 시점 차이는 변수가 아니다.
 - /division/의 차별화 배포(11-22 14:19 KST, Worker 버전 기록 05:19Z)는 마지막 크롤링(11-22 13:45) 뒤다. 요청 뒤 다시 크롤링하면 새 판을 처음 보게 된다.
