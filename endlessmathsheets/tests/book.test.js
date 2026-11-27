@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BOOK, buildBook, placeWord } from '../src/content/book-rounding.js';
-import { TRY, workedExample, coverSize, interiorHtml } from '../scripts/book.js';
+import { TRY, EXAMPLES, workedExample, coverSize, interiorHtml } from '../scripts/book.js';
 import { checkProblem } from './check.js';
 
 // Rounding checked without the book's own formula: the answer is a multiple of the place,
@@ -61,7 +61,7 @@ test('each level practices what its name says', () => {
 
 test('worked examples and warm-ups on the unit pages are right', () => {
   for (const u of TRY) for (const [n, p] of u) assertRounded(n, p, Math.floor((n + p / 2) / p) * p, `try ${n}`);
-  for (const [n, p] of [[437, 10], [432, 10], [435, 10], [296, 10], [2648, 100], [2650, 100], [781, 100], [3962, 100], [46512, 1000], [46499, 1000], [8500, 1000], [69730, 1000], [384920, 10000], [384920, 100000], [384920, 1000], [995400, 10000]]) {
+  for (const [n, p] of EXAMPLES.flatMap((e) => e.ex)) {
     const w = workedExample(n, p);
     assertRounded(n, p, w.ans, `example ${n}`);
     assert.match(w.html, new RegExp(`nearest ${placeWord(p)}`));
@@ -98,4 +98,13 @@ test('check and range pages: answers right, half the checks wrong, all five plac
   }
   const finals = sheets.filter((x) => x.kind === 'final').flatMap((x) => x.problems);
   for (const p of [10, 100, 1000, 10000, 100000]) assert.ok(finals.filter((q) => q.place === p).length >= 4, `final review has too few nearest-${p} problems`);
+});
+
+test('3rd grade units keep 4th grade numbers to the marked stretch pages', () => {
+  for (const s of sheets.filter((x) => x.unit !== undefined && x.unit < 2 && !(x.kind === 'practice' && x.grade === 4))) {
+    const nums = s.problems ? s.problems.map((q) => q.n) : s.items.map((c) => c.n ?? c.target);
+    for (const n of nums) assert.ok(n < 1000, `page ${s.no} (${s.kind}) has ${n} outside the 3rd grade range`);
+  }
+  for (const [n] of EXAMPLES[0].ex.concat(EXAMPLES[1].ex)) assert.ok(n < 1000, `unit 1-2 example ${n}`);
+  for (const [n] of TRY[0].concat(TRY[1])) assert.ok(n < 1000, `unit 1-2 warm-up ${n}`);
 });

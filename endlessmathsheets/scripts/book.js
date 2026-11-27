@@ -35,7 +35,7 @@ function numberLine(a, b, step, n, ans) {
 }
 
 // Worked examples on each unit's first page: [number, place]; answers worked out here.
-const EXAMPLES = [
+export const EXAMPLES = [
   { line: [430, 440, 1, 437], ex: [[437, 10], [432, 10], [435, 10], [296, 10]] },
   { line: [600, 700, 10, 648], ex: [[648, 100], [650, 100], [781, 100], [962, 100]] },
   { line: [46000, 47000, 100, 46512], ex: [[46512, 1000], [46499, 1000], [8500, 1000], [69730, 1000]] },
@@ -134,7 +134,7 @@ function sheetPage(p) {
 // "Check the rounding": each line shows a rounding; the child marks it right or wrong and fixes it.
 function checkPage(p) {
   return `<p class="run">${esc(unitTitle(p.unit))}</p><div class="sh-top"><h2 class="sh-h">Check the rounding</h2><span class="sh-step">Find the mistakes</span></div>
-<div class="sh-meta"><span>Each number was rounded to the nearest ${placeWord(p.place)}. Circle ✓ if it is right. If it is wrong, cross it out and write the right answer.</span></div>
+<div class="sh-meta"><span>Each number was rounded to the nearest ${placeWord(p.place)}. Circle ✓ if it is right or ✗ if it is wrong. Then write the right answer on the line.</span></div>
 <ol class="chk">${p.items.map((c, i) => `<li><span class="q-i">${i + 1}.</span><span class="c-q">${fmt(c.n)} → ${fmt(c.shown)}</span><span class="c-mark">✓&nbsp;&nbsp;✗</span><span class="q-a"></span></li>`).join('')}</ol>
 <p class="note">The wrong answers on this page come from two slips: rounding the wrong way, and rounding to the wrong place.</p>`;
 }
@@ -185,7 +185,7 @@ function frontPage(kind, pages) {
 <li><b>Easier to harder.</b> Inside each unit, the pages start with smaller numbers, then give extra practice with numbers exactly halfway and with rounding up past a 9, then move to bigger numbers. Pages marked <b>4th grade stretch</b> go beyond the 3rd grade standard; skip them if your child is in 3rd grade.</li>
 <li><b>Check the rounding</b> pages ask your child to find and fix wrong answers. <b>Which numbers round to it?</b> works backwards from a rounded number.</li>
 <li><b>Review pages</b> at the end of each unit mix all of its steps. The final review mixes every unit.</li>
-<li><b>One page a day</b> is plenty. Each page has 20 problems and a place for the score.</li>
+<li><b>One page a day</b> is plenty. Each regular practice page has 20 problems and a place for the score.</li>
 <li><b>Answer key</b> on pages ${keyFrom}–${pages.length - 1}. Each answer block names the page it belongs to.</li>
 <li><b>My progress</b> on page 4: color in each page number when it is done.</li></ul>
 <p class="note">If a page goes badly, look back at the unit's first page and try the worked examples again before moving on.</p>`;
@@ -251,7 +251,8 @@ html, body { margin: 0; background: #fff; color: #000; }
 .pv { border-collapse: collapse; margin: 6px 0; font-size: 10pt; }
 .pv th, .pv td { border: 1px solid #000; padding: 3px 6px; text-align: center; }
 .pv td { font-family: var(--font-sheet); font-size: 15pt; }
-.keys { columns: 2; column-gap: 0.35in; font-size: 9.5pt; }
+.keys { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; column-gap: 0.35in; row-gap: 8px; height: 9.15in; font-size: 9.5pt; }
+.keys .kb { margin: 0; }
 .kb { break-inside: avoid; margin: 0 0 6px; border: 1px solid #888; border-radius: 6px; padding: 4px 8px; }
 .kb h3 { font-size: 10pt; margin: 0 0 3px; }
 .kb li span { white-space: nowrap; }
@@ -343,7 +344,7 @@ html, body { margin: 0; }
 .f-grade { margin: 0 0 16px; font: 800 18pt/1 var(--font-display); color: ${theme.accent}; letter-spacing: .06em; text-transform: uppercase; }
 .fa h1 { font-size: 78pt; line-height: .98; }
 .f-sub { font: 700 30pt/1 var(--font-display); margin: 10px 0 0; }
-.f-ex { margin-top: 0.7in; display: grid; gap: 14px; font-family: var(--font-sheet); font-size: 30pt; }
+.f-ex { margin-top: 1.15in; display: grid; gap: 22px; font-family: var(--font-sheet); font-size: 40pt; }
 .f-ex span { border-left: 6px solid ${theme.accent}; padding-left: 16px; }
 .f-list { margin-top: auto; font-size: 15pt; line-height: 1.5; }
 .f-pub { margin: 18px 0 0; font: 800 16pt/1 var(--font-display); }

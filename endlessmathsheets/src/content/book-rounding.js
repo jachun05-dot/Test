@@ -107,7 +107,9 @@ function sheetProblems(parts, unitPlace, seed, count) {
 // (rounded the wrong way, or rounded to the wrong place).
 function checkProblems(unit, seed, count = 16) {
   const rng = makeRng(seed);
-  const qs = sheetProblems(unit.levels.slice(0, 4).map((lv) => ({ ...lv.parts[0], share: 0.25 })), unit.place, seed + 1, count);
+  // only the unit's own grade levels, so 3rd grade units have no 4th grade stretch numbers here
+  const lvs = unit.levels.filter((lv) => !lv.grade).slice(0, 4);
+  const qs = sheetProblems(lvs.map((lv) => ({ ...lv.parts[0], share: 1 / lvs.length })), unit.place, seed + 1, count);
   return shuffle(rng, qs.map((q, i) => {
     const right = i % 2 === 0;
     let shown = q.ans;
@@ -159,7 +161,9 @@ export function buildBook(book = BOOK) {
     if (u.check) add({ kind: 'check', unit: ui, place: u.place, items: checkProblems(u, book.seed + 50000 + ui * 977) });
     if (u.range) add({ kind: 'range', unit: ui, items: rangeProblems(book.seed + 60000 + ui * 977) });
     // review: a little of every level in the unit
-    const mix = u.levels.map((lv) => ({ ...lv.parts[lv.parts.length - 1], share: 1 / u.levels.length }));
+    // review: the unit's own grade levels only (stretch levels are reviewed in units 3–4 and the final review)
+    const own = u.levels.filter((lv) => !lv.grade);
+    const mix = own.map((lv) => ({ ...lv.parts[lv.parts.length - 1], share: 1 / own.length }));
     for (let k = 0; k < book.reviewSheets; k++) addSheet({ kind: 'review', unit: ui, n: k + 1, of: book.reviewSheets, place: u.place, parts: mix });
   });
   // final review: two problems from each of these skills, every place labelled
