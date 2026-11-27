@@ -111,6 +111,56 @@ Search Console(도메인 속성):
 - 11-26: 8건 누름(접수 확인 6, 미확인 2), 이미 등록된 5건은 건너뜀.
 - 남은 1개: /division/dividing-by-3/ (미등록, 마지막 크롤링 10-23). 11-27에 요청하고, 미확인 2건도 그때 다시 본다.
 
+| 11-27 | /division/dividing-by-3/ | 크롤링됨-미생성 | 10-23 | 요청 (접수 확인) — 목록 끝, 매일 요청 cron 삭제 |
+
+### 11-27 목록 31개 다시 검사
+
+- 등록됨 12: 12-times-table, simplifying-fractions, 4-times-table, multiplying-fractions, multiples-of-10, rounding/mixed-places, fractions/equivalent-fractions, 3-times-table, 2-times-table, long-division-4-digit-by-2-digit, mixed-numbers-to-improper-fractions, rounding/nearest-100
+- 미등록 19: 아래 "미등록 19쪽" 표. 미확인이던 100-facts, comparing-fractions도 11-26에 다시 크롤링됐다(요청은 들어감).
+- 요청하면 그날 10시대에 다시 크롤링해 가지만 결과는 "크롤링됨-미생성" 그대로다. 방문이 아니라 내용 판정 문제다.
+
+### 미등록 19쪽 (차별화 1순위)
+
+| 주소 | 마지막 크롤링 | 고친 날 | 고친 것 | 재요청 |
+|---|---|---|---|---|
+| /telling-time/ | 11-24 | | | |
+| /multiplication/3-digit-by-3-digit/ | 11-24 | | | |
+| /decimals/decimal-place-value/ | 11-25 | | | |
+| /fractions/adding-unlike-denominators/ | 11-25 | | | |
+| /division/long-division-4-digit-by-1-digit/ | 11-25 | | | |
+| /subtraction/3-digit-with-regrouping/ | 11-25 | | | |
+| /decimals/adding-and-subtracting-decimals/ | 11-25 | | | |
+| /integers/ | 11-25 | | | |
+| /guides/long-division-steps/ | 11-25 | | | |
+| /4th-grade-math-worksheets/ | 11-25 | | | |
+| /division/long-division-3-digit-by-1-digit/ | 11-26 | | | |
+| /multiplication/100-facts-timed-test/ | 11-26 | | | |
+| /fractions/comparing-fractions/ | 11-26 | | | |
+| /guides/addition-with-regrouping/ | 11-26 | | | |
+| /guides/equivalent-fractions/ | 11-26 | | | |
+| /multiplication/2-digit-by-1-digit/ | 11-26 | | | |
+| /rounding/nearest-10/ | 11-26 | | | |
+| /telling-time/quarter-hour/ | 11-26 | | | |
+| /division/dividing-by-3/ | 11-27 요청 | | | |
+
+12/6 비교 때 이 19쪽 중 등록된 수를 같이 센다.
+
+### 등록 12쪽 vs 미등록 19쪽 비교 (11-27, 로컬 빌드, 스크래치 `cmp19.mjs`)
+
+| 항목 (중앙값) | 등록 12 | 미등록 19 |
+|---|---|---|
+| 본문 단어 | 495 | 532 |
+| 고유 비율(8단어 묶음) | 77% | 79% |
+| 가장 가까운 한 쪽과 겹침 | 20% | 17% |
+| 나가는 내부 링크 | 23 | 23 |
+| 받는 내부 링크(본문, 메뉴 제외) | 20 | 8 |
+| 설명문이 가장 닮은 쪽과 겹침(단어) | 75% | 68% |
+| 본문 속 식 개수 | 19 | 22 |
+
+- 쪽 안의 글 양·고유성·겹침은 두 묶음이 같다. 가이드 3쪽은 1,262~1,596단어, 고유 85~89%인데도 미등록이다.
+- 갈리는 숫자는 받는 내부 링크뿐이다. 다만 등록 12쪽 중 4쪽(12단, 분수 곱셈, 10의 배수, 4자리÷2자리)은 4~5개뿐이라 이것만으로 설명되지 않는다.
+- 제목·설명 길이, 구조화 데이터 종류, 영국판 짝 유무도 차이가 없다.
+
 - 허브 3개는 같은 날(11-23) 요청했다. 그래서 12/6 비교에서 요청 시점 차이는 변수가 아니다.
 - /division/의 차별화 배포(11-22 14:19 KST, Worker 버전 기록 05:19Z)는 마지막 크롤링(11-22 13:45) 뒤다. 요청 뒤 다시 크롤링하면 새 판을 처음 보게 된다.
 - 허브 3곳의 운영 주체 줄은 11-23 00:36 KST에 배포했다. 세 허브가 같은 조건이다.
