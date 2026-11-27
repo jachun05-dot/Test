@@ -93,7 +93,7 @@ export function checkLine(parts) {
     const n = parseNum(parts[0].v);
     const ans = parseNum(parts[arrow + 1].a[0].v);
     const label = parts.find((t) => t.t === 'x')?.v || '';
-    const place = /thousand/.test(label) ? R(1000) : /hundredth/.test(label) ? R(1, 100) : /hundred/.test(label) ? R(100)
+    const place = /hundred thousand/.test(label) ? R(100000) : /ten thousand/.test(label) ? R(10000) : /thousand/.test(label) ? R(1000) : /hundredth/.test(label) ? R(1, 100) : /hundred/.test(label) ? R(100)
       : /tenth/.test(label) ? R(1, 10) : /whole/.test(label) ? R(1) : /ten/.test(label) ? R(10) : null;
     if (place) {
       const half = div(place, R(2));

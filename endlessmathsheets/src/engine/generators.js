@@ -566,10 +566,41 @@ function genInt(rng, p, count) {
   });
 }
 
-const PLACE_NAME = { 10: 'ten', 100: 'hundred', 1000: 'thousand' };
+const PLACE_NAME = { 10: 'ten', 100: 'hundred', 1000: 'thousand', 10000: 'ten thousand', 100000: 'hundred thousand' };
 const ROUND_RANGE = { 10: [11, 999], 100: [101, 9999], 1000: [1001, 99999] };
 
+// Graded rounding practice (used by the printed workbook). Only runs when p.range is given,
+// so the site's sheets, which never set it, keep exactly the problems they had.
+//   range: [lo, hi] for the number; places: places to mix (one place = always that one);
+//   kind: 'any' | 'half' (exactly halfway, so it rounds up) | 'carry' (rounds up across a
+//   9, e.g. 296 -> 300); label: always say which place.
+function genRoundGraded(rng, p, count) {
+  const [lo, hi] = p.range;
+  const places = p.places || [p.place];
+  return collect(count, () => {
+    const place = rng.pick(places);
+    const bLo = Math.floor(lo / place);
+    const bHi = Math.floor((hi - 1) / place);
+    if (bHi < bLo) return null;
+    let base = rng.int(bLo, bHi);
+    let off;
+    if (p.kind === 'half') off = place / 2;
+    else if (p.kind === 'carry') {
+      base = base - (base % 10) + 9; // tens digit of the rounding place is 9
+      off = rng.int(place / 2, place - 1);
+    } else off = rng.int(1, place - 1);
+    const n = base * place + off;
+    if (n < lo || n > hi || n < place) return null;
+    const ans = Math.floor((n + place / 2) / place) * place;
+    const parts = [N(fmtInt(n, true))];
+    if (p.label || places.length > 1) parts.push(X(`(nearest ${PLACE_NAME[place]})`));
+    parts.push(O('→'), B(N(fmtInt(ans, true))));
+    return { type: 'line', parts, key: `${n}r${place}`, n, place, ans };
+  });
+}
+
 function genRound(rng, p, count) {
+  if (p.range) return genRoundGraded(rng, p, count);
   return collect(count, () => {
     const place = p.place === 'mixed' ? rng.pick([10, 100, 1000]) : p.place;
     const n = p.place === 'mixed' ? rng.int(1001, 99999) : rng.int(...ROUND_RANGE[place]);
