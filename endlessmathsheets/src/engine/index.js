@@ -19,7 +19,7 @@ export function makeWorksheet(cfg, state) {
   const format = formats.includes(state.format) ? state.format : cfg.format || formats[0];
   const problems = GENERATORS[cfg.gen].generate(makeRng(state.seed), params, state.count);
   const layout = (cfg.layout && cfg.layout[format]) || {};
-  return renderSheets(problems, {
+  const out = renderSheets(problems, {
     format,
     title: state.title || cfg.sheet,
     instructions: instructionFor(cfg, params),
@@ -33,4 +33,5 @@ export function makeWorksheet(cfg, state) {
     cols: layout.cols,
     rows: layout.rows,
   });
+  return { ...out, problems };
 }

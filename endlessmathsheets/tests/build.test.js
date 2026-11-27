@@ -146,3 +146,16 @@ test('meta descriptions fit in 160 characters and never stop mid-word', async ()
   const brief = guide.indexOf('class="in-brief"');
   assert.ok(brief > guide.indexOf('class="prose guide-text"') && brief < guide.indexOf('A fraction times a whole number</h2>'), 'rules summary opens the guide text');
 });
+test('pack page offers every PDF with no sign-up, and links each day to its worksheet', async () => {
+  const { PACKS, packDays } = await import('../src/content/packs.js');
+  const { WORKSHEETS } = await import('../src/content/worksheets.js');
+  for (const pack of PACKS) {
+    const html = readFileSync(join(DIST, pack.slug, 'index.html'), 'utf8');
+    const main = html.match(/<main[\s\S]*<\/main>/)[0];
+    assert.doesNotMatch(main, /<form|type="email"|newsletter|subscribe/i, 'no sign-up on the pack page');
+    for (const g of pack.grades) {
+      assert.match(main, new RegExp(`href="/packs/${pack.file(g.grade)}\\.pdf" download`));
+      for (const d of packDays(pack, g, WORKSHEETS)) assert.ok(main.includes(`href="/${d.ws.slug}/"`), `${d.ws.slug} linked`);
+    }
+  }
+});

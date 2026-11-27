@@ -9,7 +9,8 @@ import { WORKSHEETS } from '../src/content/worksheets.js';
 import { GRADES } from '../src/content/grades.js';
 import { YEARS } from '../src/content/years.js';
 import { staticPages } from '../src/content/static.js';
-import { linker, worksheetPage, categoryPage, gradePage, yearPage, homePage, textPage, notFoundPage, guidePage, guidesHubPage } from '../src/site/pages.js';
+import { linker, worksheetPage, categoryPage, gradePage, yearPage, homePage, textPage, notFoundPage, guidePage, guidesHubPage, packPage } from '../src/site/pages.js';
+import { PACKS, packDays } from '../src/content/packs.js';
 import { GUIDES } from '../src/content/guides.js';
 import { siteHeaders, securityTxt } from './security/site.js';
 
@@ -99,6 +100,7 @@ async function main() {
   for (const ws of WORKSHEETS) await add(`/${ws.slug}/`, worksheetPage(ctxFor(`/${ws.slug}/`, ws.cat), ws));
   await add('/guides/', guidesHubPage(ctxFor('/guides/', 'guides')));
   for (const g of GUIDES) await add(`/guides/${g.slug}/`, guidePage(ctxFor(`/guides/${g.slug}/`, 'guides'), g));
+  for (const p of PACKS) await add(`/${p.slug}/`, packPage(ctxFor(`/${p.slug}/`), p, packDays));
   for (const sp of staticPages(site, WORKSHEETS.length, updated, GUIDES.length)) await add(sp.path, textPage(ctxFor(sp.path), sp));
   const notFound = notFoundPage(ctxFor('/'));
   await write('404.html', notFound);

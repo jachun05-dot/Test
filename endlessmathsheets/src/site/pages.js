@@ -4,6 +4,7 @@ import { makeWorksheet, formatsFor } from '../engine/index.js';
 import { hashString, seedToCode, makeRng } from '../engine/rng.js';
 import { GENERATORS } from '../engine/generators.js';
 import { CONTROLS, FORMAT_LABELS } from '../content/worksheets.js';
+import { HANDOUTS } from '../content/handouts.js';
 import { GRADE_MORE, YEAR_MORE } from '../content/levels.js';
 import { workedExample } from './explain.js';
 import { addWork, subWork, mulWork, divWork, decWork, busWork, f, mx, clockFig } from './work.js';
@@ -986,7 +987,7 @@ export function guidePage(ctx, g) {
   const main = `<main id="main" class="wrap guide">
 ${crumbs(ctx, crumbItems)}
 <header class="guide-head"><h1>${esc(g.title)}</h1><p class="lede">${esc(g.summary)}</p>
-<p class="guide-meta">${esc(g.level)} · ${minutes} min read · Updated ${longDate(g.updated)}</p></header>
+<p class="guide-meta">${esc(g.level)} · ${minutes} min read · Updated ${longDate(g.updated)}</p>${HANDOUTS.filter((h) => h.guides.includes(g.slug)).map((h) => `<p class="handout-link"><a href="${ctx.link(`/packs/${h.file}.pdf`)}" download>${esc(h.title)}: one-page summary to print (PDF)</a></p>`).join('')}</header>
 ${quick ? quick.html : ''}
 <div class="guide-body">
 <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol>${toc}</ol></nav>
@@ -1042,6 +1043,44 @@ ${uk.length ? `<section class="ws-group"><h2>UK and Australia</h2><ul class="gui
   return page(ctx, {
     title: 'Math Teaching Guides: Step-by-Step Methods With Worked Examples',
     description: `${ctx.guides.length} free teaching guides for elementary math: regrouping, multiplication facts, long division, fractions, decimals, telling time and more, with worked examples.`,
+    path,
+    main,
+    jsonld: [breadcrumbLd(ctx, crumbItems)],
+  });
+}
+
+// ---------- free PDF packs ----------
+
+const ordinal = (g) => (g === 1 ? '1st' : g === 2 ? '2nd' : g === 3 ? '3rd' : `${g}th`);
+
+export function packPage(ctx, pack, packDays) {
+  const L = ctx.link;
+  const path = `/${pack.slug}/`;
+  const crumbItems = [['/', 'Home'], [path, pack.title]];
+  const grades = pack.grades.map((g) => ({ g, days: packDays(pack, g, ctx.worksheets) }));
+  const pages = (days) => 2 + days.length * 2;
+  const items = grades.map(({ g, days }) => {
+    const file = pack.file(g.grade);
+    const review = days.filter((d) => d.review).length;
+    return `<li class="pack" id="grade-${g.grade}"><img src="${L(`/packs/${file}.jpg`)}" width="300" height="399" loading="lazy" alt="Cover of the ${esc(ordinal(g.grade))} grade pack, listing its ${days.length} days">
+<div class="pack-body"><h2>${esc(ordinal(g.grade))} grade</h2><p class="pack-meta">${pages(days)} pages · PDF, US Letter · Days 1–${review} are review</p><p>${esc(g.note)}</p>
+<ol class="pack-days">${days.map((d) => `<li><a href="${L(`/${d.ws.slug}/`)}">${esc(d.name)}</a></li>`).join('')}</ol>
+<p><a class="btn btn-primary" href="${L(`/packs/${file}.pdf`)}" download>Download the ${esc(ordinal(g.grade))} grade PDF</a></p></div></li>`;
+  }).join('');
+  const main = `<main id="main" class="wrap hub">
+${crumbs(ctx, crumbItems)}
+<header class="hub-head"><h1>${esc(pack.title)} Packets</h1><p class="lede">One worksheet a day for ${grades[0].days.length} days, for grades ${grades[0].g.grade} to ${grades[grades.length - 1].g.grade}. The first days review skills first taught in earlier grades; the rest practice skills from the child's own grade. Answer keys are at the back of each packet.</p>
+<p class="count">Free PDF downloads · no sign-up or email needed</p>
+<p class="pack-jump">Jump to: ${grades.map(({ g }) => `<a href="#grade-${g.grade}">${esc(ordinal(g.grade))} grade</a>`).join('')}</p></header>
+<ul class="pack-list">${items}</ul>
+<div class="hub-guide"><article class="prose"><h2>About these packets</h2>
+<p>Each day is one of our worksheet makers at a fixed set of problems, so the packet stays the same every time you download it. The second page of each packet is for grown-ups: it lists every day's skill, the Common Core standard it practices, and where its answer key is.</p>
+<p>If a day is too easy or too hard, open that skill from the list above. Its page makes new sheets with answer keys, with settings you can change.</p>
+<p>Every problem comes from the same generators as the rest of the site, and every answer was checked by automated tests. You are welcome to print and copy the packets for your own students or children. Please share a link to this page rather than the files.</p></article></div>
+</main>`;
+  return page(ctx, {
+    title: `${pack.title} Packets: Free Printable PDFs, Grades ${grades[0].g.grade}–${grades[grades.length - 1].g.grade}`,
+    description: `Free printable winter break math packets for grades ${grades[0].g.grade}–${grades[grades.length - 1].g.grade}: one worksheet a day for ${grades[0].days.length} days, with answer keys. PDF download, no sign-up.`,
     path,
     main,
     jsonld: [breadcrumbLd(ctx, crumbItems)],
