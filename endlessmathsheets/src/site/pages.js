@@ -491,6 +491,20 @@ function tableExtras(ws) {
 <p>${esc(ws.warmup)}</p>`;
 }
 
+// Related cards: the two neighbours, the first two sheets of the category, then sheets
+// further along in both directions (wrapping). Every sheet now gets about the same number
+// of links from its siblings; before, the first eight soaked up almost all of them.
+export function relatedFor(ctx, ws, n = 8) {
+  const sib = ctx.worksheets.filter((w) => w.cat === ws.cat);
+  const i = sib.indexOf(ws), len = sib.length;
+  const at = (k) => sib[((i + k) % len + len) % len];
+  const order = [sib[i - 1], sib[i + 1], sib[0], sib[1]];
+  for (let k = 2; k < len; k++) order.push(at(k), at(-k));
+  const out = [];
+  for (const w of order) if (w && w !== ws && !out.includes(w)) out.push(w);
+  return out.slice(0, n);
+}
+
 export function worksheetPage(ctx, ws) {
   const L = ctx.link;
   const cat = ctx.catBySlug[ws.cat];
@@ -505,11 +519,7 @@ export function worksheetPage(ctx, ws) {
     ? `<p class="std">National Curriculum: ${esc(ws.nc)}</p>`
     : `<p class="std">Common Core alignment: <b>${esc(ws.std.join(', '))}</b> (${esc(levelText(ws))}).</p>`;
   const crumbItems = [['/', 'Home'], [`/${cat.slug}/`, cat.name], [path, ws.card]];
-  const related = ctx.worksheets.filter((w) => w.cat === ws.cat && w.slug !== ws.slug);
-  const idx = ctx.worksheets.filter((w) => w.cat === ws.cat).indexOf(ws);
-  const siblings = ctx.worksheets.filter((w) => w.cat === ws.cat);
-  const near = [siblings[idx - 1], siblings[idx + 1]].filter(Boolean);
-  const relatedList = [...near, ...related.filter((w) => !near.includes(w))].slice(0, 8);
+  const relatedList = relatedFor(ctx, ws);
   const main = `<main id="main" class="wrap ws-page">
 ${crumbs(ctx, crumbItems)}
 <header class="ws-head">
