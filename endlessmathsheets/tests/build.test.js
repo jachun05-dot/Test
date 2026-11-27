@@ -129,3 +129,20 @@ test('step links only add links to the crawled-not-indexed sheets; cards unchang
   }
   assert.ok(got.size >= 10, `only ${got.size} targets got step links`);
 });
+
+test('meta descriptions fit in 160 characters and never stop mid-word', async () => {
+  const { fitDescription } = await import('../src/site/pages.js');
+  assert.equal(fitDescription('Short.'), 'Short.');
+  const long = `${'Word '.repeat(20)}ends here. Then a decimal like 34.7 and more words ${'x '.repeat(40)}`;
+  assert.ok(!fitDescription(long).endsWith('34.'), 'a decimal point is not a sentence end');
+  const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  for (const file of htmlFiles(DIST)) {
+    const d = decode((readFileSync(file, 'utf8').match(/name="description" content="([^"]*)"/) || [, ''])[1]);
+    if (!d) continue;
+    assert.ok(d.length <= 160, `${file}: ${d.length} chars`);
+    assert.match(d, /[.!?…)]$/, `${file} stops mid-word: ${d.slice(-30)}`);
+  }
+  const guide = readFileSync(join(DIST, 'guides', 'multiplying-and-dividing-fractions', 'index.html'), 'utf8');
+  const brief = guide.indexOf('class="in-brief"');
+  assert.ok(brief > guide.indexOf('class="prose guide-text"') && brief < guide.indexOf('A fraction times a whole number</h2>'), 'rules summary opens the guide text');
+});

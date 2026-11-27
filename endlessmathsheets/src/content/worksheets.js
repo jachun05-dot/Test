@@ -1194,7 +1194,7 @@ ws({
 });
 ws({
   slug: 'decimals/dividing-decimals-by-whole-numbers', cat: 'decimals', group: 'Decimal operations', card: 'Dividing decimals',
-  title: 'Dividing Decimals by Whole Numbers Worksheets', sheet: 'Dividing Decimals by Whole Numbers', instr: 'Divide. Place the decimal point first.',
+  title: 'Dividing Decimals by 1-Digit Whole Numbers Worksheets', sheet: 'Dividing Decimals by Whole Numbers', instr: 'Divide. Place the decimal point first.',
   grades: [5, 6], std: ['5.NBT.B.7', '6.NS.B.3'],
   gen: 'decDiv', params: {}, format: 'longdiv', formats: ['longdiv', 'horizontal'], count: 12, counts: [6, 9, 12],
   intro: 'Dividing a decimal by a whole number uses ordinary long division. The only new step is placing the decimal point in the answer directly above the point in the number being divided.',

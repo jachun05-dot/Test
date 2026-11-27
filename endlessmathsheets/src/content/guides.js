@@ -982,7 +982,7 @@ const integers = {
   title: 'Adding, Subtracting, Multiplying and Dividing Integers',
   short: 'Integers',
   metaTitle: "Integers: Adding, Subtracting, Multiplying and Dividing (Free Worksheets)",
-  description: "The sign rules for adding, subtracting, multiplying and dividing integers, with number lines and common mistakes, plus free printable worksheets with answer keys.",
+  description: "The sign rules for adding, subtracting, multiplying and dividing integers, with number lines and common mistakes, plus free worksheets with answer keys.",
   summary: 'Number line models for adding and subtracting, the sign rules for multiplying and dividing, why a negative times a negative is positive, and common mistakes.',
   level: 'Grades 6–7',
   cats: ['integers'],
@@ -1054,6 +1054,8 @@ const multiplyDivideFractions = {
   cats: ['fractions'],
   worksheets: ['fractions/multiplying-fractions-by-whole-numbers', 'fractions/multiplying-fractions', 'fractions/dividing-fractions', 'fractions/simplifying-fractions', 'fractions/mixed-numbers-to-improper-fractions'],
   body: ({ h2, f, mx, a }) => `
+<p class="in-brief"><b>The rules in short.</b> To multiply fractions, multiply the numerators and multiply the denominators: ${f(2, 3)} × ${f(3, 4)} = ${f(6, 12)} = ${f(1, 2)}. To divide by a fraction, multiply by its reciprocal: ${f(3, 4)} ÷ ${f(1, 2)} = ${f(3, 4)} × ${f(2, 1)} = ${f(6, 4)} = ${mx(1, 1, 2)}. The sections below show why both rules work.</p>
+
 ${h2('A fraction times a whole number')}
 <p>3 × ${f(2, 5)} means three groups of ${f(2, 5)}: ${f(2, 5)} + ${f(2, 5)} + ${f(2, 5)} = ${f(6, 5)}, which is ${mx(1, 1, 5)}. So multiply the numerator by the whole number and keep the denominator. Fourth graders multiply a fraction by a whole number this way (4.NF.B.4).</p>
 

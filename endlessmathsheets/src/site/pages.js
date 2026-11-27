@@ -256,9 +256,47 @@ function metaDescription(ws) {
   // Titles that already name the grade ("… for Grade 4") don't repeat it.
   const named = /\b(grade|year) \d/i.test(ws.title);
   const base = named ? `Free printable ${ws.title.toLowerCase()}, with answer keys. ${ws.onSheet}` : `Free printable ${ws.title.toLowerCase()} for ${who}, with answer keys. ${ws.onSheet}`;
-  if (base.length <= 160) return base;
-  const cut = base.slice(0, 157);
-  return `${cut.slice(0, cut.lastIndexOf(' '))}…`;
+  return fitDescription(base, 160, `Free ${ws.title.toLowerCase()} with answer keys. ${ws.onSheet}`);
+}
+
+// Shorter hub opening for descriptions: "15 free printable fraction worksheet makers…".
+// Skipped for names that do not read well in lower case ("Maths Worksheets (UK & Australia)").
+function hubCompact(cat, n) {
+  const noun = cat.title.replace(/ Worksheets$/, '');
+  if (/[()&]/.test(noun)) return '';
+  const words = noun.split(' ').map((w) => (/^(Christmas|Thanksgiving|Halloween|Easter)$/.test(w) ? w : w.toLowerCase()));
+  return `${n} free printable ${words.join(' ')} worksheet makers with answer keys. ${cat.lede}`;
+}
+
+// Meta descriptions end on a whole sentence that fits in 160 characters. Only if even the
+// first sentence is too long does it end at a word, with an ellipsis.
+// A shorter opening (`compact`) is used instead when it leaves room for more of the content.
+export function fitDescription(text, max = 160, compact) {
+  if (text.length <= max) return text;
+  // A sentence ends at . ! or ? (and any closing quote) followed by a space, so 34.7 and
+  // e.g. are not ends.
+  const ends = (t) => [...t.matchAll(/(?<!\b(?:e\.g|i\.e|etc|vs))[.!?]["”')]?(?=\s)/g)].map((m) => m.index + m[0].length);
+  const sentence = (t) => {
+    if (t.length <= max) return t;
+    const e = ends(t).filter((i) => i <= max);
+    return e.length ? t.slice(0, e[e.length - 1]) : '';
+  };
+  // Word ending: drop trailing words that leave the phrase hanging ("with and…", "10 ×…").
+  const word = (t) => {
+    let cut = t.slice(0, max - 1);
+    cut = cut.lastIndexOf(' ') > 0 ? cut.slice(0, cut.lastIndexOf(' ')) : cut;
+    const hang = /[\s,;:]+(?:and|or|with|without|of|to|the|a|an|for|in|from|by|[×÷+−=-]|\S+-)$/i;
+    while (hang.test(cut)) cut = cut.replace(hang, '');
+    return `${cut.replace(/[\s,;:]+$/, '')}…`;
+  };
+  // Judge each candidate by how much comes after its first sentence (the generic opening).
+  const opening = (t) => (ends(t)[0] || 0);
+  const kept = (t, r) => r.length - Math.min(opening(t), r.length);
+  const cands = [text, compact].filter(Boolean).map((t) => ({ t, r: sentence(t) }));
+  const best = cands.sort((x, y) => kept(y.t, y.r) - kept(x.t, x.r) || y.r.length - x.r.length)[0];
+  // Ending on a sentence is better, unless that throws away the detail after the opening.
+  if (best.r.length >= 110 && kept(best.t, best.r) > 0) return best.r;
+  return word(compact || text);
 }
 
 function controlField(spec, value) {
@@ -650,7 +688,7 @@ ${adSlot(ctx, 'bottom')}
   ];
   return page(ctx, {
     title: titleWith(cat.title, 'Free Printable'),
-    description: `${cat.title.replace(' Worksheets', ' worksheets')}: ${list.length} free printable worksheet makers with answer keys. ${cat.lede}`.slice(0, 160),
+    description: fitDescription(`${cat.title.replace(' Worksheets', ' worksheets')}: ${list.length} free printable worksheet makers with answer keys. ${cat.lede}`, 160, hubCompact(cat, list.length)),
     path,
     main,
     jsonld,
