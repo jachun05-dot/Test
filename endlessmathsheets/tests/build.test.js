@@ -109,3 +109,23 @@ test('operator line on the three trial hubs only; About makes no claims it canno
   assert.doesNotMatch(about, /again and again|\bteam\b/i);
   assert.doesNotMatch(readFileSync(join(DIST, 'contact', 'index.html'), 'utf8'), /\bteam\b/i);
 });
+
+test('step links only add links to the crawled-not-indexed sheets; cards unchanged', async () => {
+  const { STEP_TARGETS } = await import('../src/site/pages.js');
+  const { WORKSHEETS } = await import('../src/content/worksheets.js');
+  const live = WORKSHEETS.filter((w) => !w.draft);
+  const got = new Map();
+  for (const w of live) {
+    const html = readFileSync(join(DIST, w.slug, 'index.html'), 'utf8');
+    const rel = (html.match(/<section class="related"[\s\S]*?<\/section>/) || [''])[0];
+    const sib = live.filter((x) => x.cat === w.cat).length;
+    assert.equal((rel.match(/<li>/g) || []).length, Math.min(8, sib - 1), `${w.slug} card count`);
+    const steps = (rel.match(/<p class="steps">[\s\S]*?<\/p>/) || [''])[0];
+    for (const [, href] of steps.matchAll(/href="\/([^"]+)\/"/g)) {
+      assert.ok(STEP_TARGETS.has(href), `${w.slug} links ${href}`);
+      assert.equal((rel.match(new RegExp(`href="/${href}/"`, 'g')) || []).length, 1, `${w.slug}: ${href} also a card`);
+      got.set(href, (got.get(href) || 0) + 1);
+    }
+  }
+  assert.ok(got.size >= 10, `only ${got.size} targets got step links`);
+});

@@ -491,6 +491,42 @@ function tableExtras(ws) {
 <p>${esc(ws.warmup)}</p>`;
 }
 
+// Sheets Google crawled but has not indexed (Search Console, 11/27). Sheets up to three
+// steps before or after one of these in the category's teaching order get a text link to it,
+// unless their cards already show it. Links are only added; no card changes.
+export const STEP_TARGETS = new Set([
+  'multiplication/3-digit-by-3-digit', 'decimals/decimal-place-value', 'fractions/adding-unlike-denominators',
+  'division/long-division-4-digit-by-1-digit', 'subtraction/3-digit-with-regrouping', 'decimals/adding-and-subtracting-decimals',
+  'division/long-division-3-digit-by-1-digit', 'multiplication/100-facts-timed-test', 'fractions/comparing-fractions',
+  'multiplication/2-digit-by-1-digit', 'rounding/nearest-10', 'telling-time/quarter-hour', 'division/dividing-by-3',
+]);
+
+// Small categories already link every sibling, so these targets get a link from the sheet
+// one step earlier in another category instead (the skill the target builds on).
+const STEP_CROSS = {
+  'multiplication/3-times-table': ['division/dividing-by-3'],
+  'comparing-numbers/large-numbers': ['decimals/decimal-place-value'],
+  'comparing-numbers/3-digit': ['rounding/nearest-10'],
+};
+
+function stepLinks(ctx, ws, siblings, idx, shown) {
+  const before = [], after = [];
+  siblings.forEach((t, j) => {
+    if (!STEP_TARGETS.has(t.slug) || t === ws || shown.includes(t) || Math.abs(j - idx) > 3) return;
+    (j > idx ? after : before).push(t);
+  });
+  for (const slug of STEP_CROSS[ws.slug] || []) {
+    const t = ctx.worksheets.find((w) => w.slug === slug);
+    if (!t) throw new Error(`STEP_CROSS: no worksheet ${slug}`);
+    if (t !== ws && !shown.includes(t) && !after.includes(t) && !before.includes(t)) after.push(t);
+  }
+  const a = (t) => `<a href="${ctx.link(`/${t.slug}/`)}">${esc(t.card)}</a>`;
+  const parts = [];
+  if (before.length) parts.push(`Step before: ${before.map(a).join(', ')}`);
+  if (after.length) parts.push(`Next step: ${after.map(a).join(', ')}`);
+  return parts.length ? `<p class="steps">${parts.join(' · ')}</p>` : '';
+}
+
 export function worksheetPage(ctx, ws) {
   const L = ctx.link;
   const cat = ctx.catBySlug[ws.cat];
@@ -510,6 +546,7 @@ export function worksheetPage(ctx, ws) {
   const siblings = ctx.worksheets.filter((w) => w.cat === ws.cat);
   const near = [siblings[idx - 1], siblings[idx + 1]].filter(Boolean);
   const relatedList = [...near, ...related.filter((w) => !near.includes(w))].slice(0, 8);
+  const steps = stepLinks(ctx, ws, siblings, idx, relatedList);
   const main = `<main id="main" class="wrap ws-page">
 ${crumbs(ctx, crumbItems)}
 <header class="ws-head">
@@ -532,7 +569,7 @@ ${standardLine}
 </article>
 ${adSlot(ctx, 'bottom')}
 <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">More ${esc(catLower)} worksheets</h2><ul class="cards">${relatedList.map((w) => card(ctx, w)).join('')}</ul>
-<p class="more"><a href="${L(`/${cat.slug}/`)}">All ${esc(catLower)} worksheets</a></p></section>
+${steps}<p class="more"><a href="${L(`/${cat.slug}/`)}">All ${esc(catLower)} worksheets</a></p></section>
 </div>
 </main>`;
   const jsonld = [
