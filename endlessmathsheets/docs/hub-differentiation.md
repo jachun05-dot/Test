@@ -123,25 +123,44 @@ Search Console(도메인 속성):
 
 | 주소 | 마지막 크롤링 | 고친 날 | 고친 것 | 재요청 |
 |---|---|---|---|---|
-| /telling-time/ | 11-24 | | | |
-| /multiplication/3-digit-by-3-digit/ | 11-24 | | | |
-| /decimals/decimal-place-value/ | 11-25 | | | |
-| /fractions/adding-unlike-denominators/ | 11-25 | | | |
-| /division/long-division-4-digit-by-1-digit/ | 11-25 | | | |
-| /subtraction/3-digit-with-regrouping/ | 11-25 | | | |
-| /decimals/adding-and-subtracting-decimals/ | 11-25 | | | |
-| /integers/ | 11-25 | | | |
-| /guides/long-division-steps/ | 11-25 | | | |
-| /4th-grade-math-worksheets/ | 11-25 | | | |
-| /division/long-division-3-digit-by-1-digit/ | 11-26 | | | |
-| /multiplication/100-facts-timed-test/ | 11-26 | | | |
-| /fractions/comparing-fractions/ | 11-26 | | | |
-| /guides/addition-with-regrouping/ | 11-26 | | | |
-| /guides/equivalent-fractions/ | 11-26 | | | |
-| /multiplication/2-digit-by-1-digit/ | 11-26 | | | |
-| /rounding/nearest-10/ | 11-26 | | | |
-| /telling-time/quarter-hour/ | 11-26 | | | |
-| /division/dividing-by-3/ | 11-27 요청 | | | |
+| /telling-time/ | 11-24 | — | 안 고침(허브, 메뉴·바닥글에서 이미 모든 쪽이 링크) | |
+| /multiplication/3-digit-by-3-digit/ | 11-24 | 11-27 | 받는 본문 링크 6 → 8 | |
+| /decimals/decimal-place-value/ | 11-25 | 11-27 | 9 → 10 (큰 수 비교 쪽에서) | |
+| /fractions/adding-unlike-denominators/ | 11-25 | 11-27 | 6 → 10 | |
+| /division/long-division-4-digit-by-1-digit/ | 11-25 | 11-27 | 5 → 9 | |
+| /subtraction/3-digit-with-regrouping/ | 11-25 | 11-27 | 13 → 15 | |
+| /decimals/adding-and-subtracting-decimals/ | 11-25 | — | 11 그대로(소수 형제 쪽이 이미 모두 링크, 다른 분류 짝은 Codex가 억지라 해서 뺌) | |
+| /integers/ | 11-25 | — | 안 고침(허브) | |
+| /guides/long-division-steps/ | 11-25 | — | 안 고침(가이드, 관련 학습지에서 이미 링크) | |
+| /4th-grade-math-worksheets/ | 11-25 | — | 안 고침(학년 허브, 바닥글에서 모든 쪽이 링크) | |
+| /division/long-division-3-digit-by-1-digit/ | 11-26 | 11-27 | 6 → 10 | |
+| /multiplication/100-facts-timed-test/ | 11-26 | 11-27 | 8 → 12 | |
+| /fractions/comparing-fractions/ | 11-26 | — | 18 그대로(형제 쪽이 이미 카드로 링크) | |
+| /guides/addition-with-regrouping/ | 11-26 | — | 안 고침(가이드) | |
+| /guides/equivalent-fractions/ | 11-26 | — | 안 고침(가이드) | |
+| /multiplication/2-digit-by-1-digit/ | 11-26 | 11-27 | 5 → 9 | |
+| /rounding/nearest-10/ | 11-26 | 11-27 | 7 → 8 (3자리 수 비교 쪽에서) | |
+| /telling-time/quarter-hour/ | 11-26 | — | 8 그대로(시계 형제 쪽이 이미 모두 링크) | |
+| /division/dividing-by-3/ | 11-27 요청 | 11-27 | 23 → 24 (3단 쪽에서) | |
+
+#### 11-27 고친 것: "Step before / Next step" 한 줄 (대표님 결정 (나))
+
+- 배포: 2026-11-27 10:49 KST, Worker 버전 0b8f4848. 코드 커밋 848f771.
+- 관련 카드 8장은 그대로 두고, 카드 아래에 글 링크 한 줄을 더했다.
+  - 같은 분류에서 가르치는 순서로 앞뒤 3칸 안에 있는 쪽에 넣었다. 이미 카드로 보이면 넣지 않는다.
+  - 다른 분류의 선수 단계 3쌍을 더했다: 3단 → 3으로 나누기, 큰 수 비교 → 소수 자릿값, 3자리 수 비교 → 10의 자리 반올림.
+- 바뀐 쪽 25개(lastmod 갱신, IndexNow 25건 전송).
+- 자동 검사:
+  - 203쪽 모두 받는 링크가 줄어든 쪽 0개.
+  - 카드 수가 바뀐 쪽 0개.
+  - 폰 넘침 0.
+  - 테스트 37 통과.
+  - 속도(폰, CPU 4배 느림)는 전후 같은 범위다. 예를 들어 /division/ LCP 1,092 → 1,092 ms, TBT 144 → 143 ms.
+- Codex 검토 1회:
+  - 정확성·카드 보존·SEO 위험은 문제 없음.
+  - 덧셈 5자리·뺄셈 4자리 → 소수 덧셈뺄셈 짝은 억지라는 지적이 있어서 뺐다.
+- 학습지 13쪽 중 10쪽이 늘었다. 허브 3·가이드 3은 바꾸지 않았다. 이미 메뉴·바닥글·관련 학습지에서 링크하고 있어서다.
+- 12/6에 변화가 없으면 링크 방식이 아니라 "닮은 쪽 합치기"를 검토한다.
 
 12/6 비교 때 이 19쪽 중 등록된 수를 같이 센다.
 
