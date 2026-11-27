@@ -979,6 +979,7 @@ ${h2('Practice')}
 
 const integers = {
   slug: 'integers',
+  updated: '2026-11-27', // zero rules added
   title: 'Adding, Subtracting, Multiplying and Dividing Integers',
   short: 'Integers',
   metaTitle: "Integers: Adding, Subtracting, Multiplying and Dividing (Free Worksheets)",
@@ -999,6 +1000,7 @@ ${h2('Adding integers')}
 <li><b>Different signs:</b> subtract the smaller absolute value from the larger, and use the sign of the number with the larger absolute value. −7 + 5 = −2, and 7 + (−5) = 2.</li>
 </ul>
 <p>Two-color counters show the second rule well: a positive and a negative counter cancel to make zero, and whatever is left over is the answer.</p>
+<p>A number and its opposite add to zero: −8 + 8 = 0.</p>
 
 ${h2('Subtracting integers')}
 <p>Subtracting a number is the same as adding its opposite. Rewrite every subtraction as an addition, then use the addition rules:</p>
@@ -1017,6 +1019,7 @@ ${h2('Multiplying and dividing integers')}
 <li>−24 ÷ 3 = −8</li>
 <li>−24 ÷ (−3) = 8</li>
 </ul>
+<p>Any integer times 0 is 0: −7 × 0 = 0. Zero divided by any nonzero integer is 0: 0 ÷ (−4) = 0. You cannot divide by 0, so an expression like −12 ÷ 0 is undefined.</p>
 
 ${h2('Why a negative times a negative is positive')}
 <p>A pattern makes the rule believable. Look at −3 times numbers that go down by 1:</p>

@@ -1,7 +1,8 @@
 // One-page printable summaries of our guides, for teachers to hand out or pin up.
 // Every line is taken word for word from the guide it names (tests/packs.test.js checks
 // this), so a handout never says anything the guide does not. Section headings are the
-// only new words. A line given as a list is several pieces of the guide shown together.
+// only new words. A line given as a list is several pieces of the guide shown together;
+// a line given as { ask, say } puts the problem (ask, not checked) in front of the guide's words (say).
 // The PDFs are made by scripts/packs.js into src/static/packs/.
 import { f, mx } from '../site/work.js';
 
@@ -20,7 +21,7 @@ export const HANDOUTS = [
         lines: [
           'The denominator names the size of the pieces.',
           `Add the numerators and keep the denominator: ${n(`${f(8, 12)} + ${f(3, 12)} = ${f(11, 12)}`)}.`,
-          `${n(`${f(3, 4)} = ${f(9, 12)}`)} and ${n(`${f(1, 6)} = ${f(2, 12)}`)}, so ${n(`${f(9, 12)} − ${f(2, 12)} = ${f(7, 12)}`)}.`,
+          { ask: n(`${f(3, 4)} − ${f(1, 6)}`), say: `${n(`${f(3, 4)} = ${f(9, 12)}`)} and ${n(`${f(1, 6)} = ${f(2, 12)}`)}, so ${n(`${f(9, 12)} − ${f(2, 12)} = ${f(7, 12)}`)}.` },
         ],
       },
       {
@@ -58,7 +59,7 @@ export const HANDOUTS = [
       {
         h: 'Watch for',
         lines: [
-          [`<b>Adding the denominators:</b> ${n(`${f(1, 2)} + ${f(1, 3)} = ${f(2, 5)}`)}.`, `The correct answer is ${f(5, 6)}.`],
+          [`<b>Adding the denominators:</b> <span class="wrong">${n(`${f(1, 2)} + ${f(1, 3)} = ${f(2, 5)}`)}</span>.`, `The correct answer is <span class="right">${f(5, 6)}</span>.`],
           '<b>Flipping the wrong fraction.</b> Only the divisor, the second fraction, is flipped.',
           "<b>Finding a common denominator to multiply.</b> It isn't needed, and it makes the numbers bigger.",
           '<b>Multiplying mixed numbers part by part</b> instead of converting to improper fractions.',
@@ -69,7 +70,7 @@ export const HANDOUTS = [
   {
     file: 'integer-sign-rules',
     title: 'Integer Sign Rules',
-    size: 17,
+    size: 16,
     guides: ['integers'],
     sections: [
       {
@@ -83,6 +84,7 @@ export const HANDOUTS = [
         h: 'Adding',
         lines: [
           'On the number line, adding a positive number moves right and adding a negative number moves left.',
+          `A number and its opposite add to zero: ${n('−8 + 8 = 0')}.`,
           `<b>Same signs:</b> add the absolute values and keep the sign. ${n('−7 + (−5) = −12')}.`,
           `<b>Different signs:</b> subtract the smaller absolute value from the larger, and use the sign of the number with the larger absolute value. ${n('−7 + 5 = −2')}, and ${n('7 + (−5) = 2')}.`,
         ],
@@ -104,6 +106,7 @@ export const HANDOUTS = [
           '−6 × (−4) = 24',
           '−24 ÷ 3 = −8',
           '−24 ÷ (−3) = 8',
+          `Any integer times 0 is 0: ${n('−7 × 0 = 0')}. Zero divided by any nonzero integer is 0: ${n('0 ÷ (−4) = 0')}. You cannot divide by 0, so an expression like ${n('−12 ÷ 0')} is undefined.`,
         ],
       },
       {
@@ -124,3 +127,6 @@ export const HANDOUTS = [
     ],
   },
 ];
+
+// The guide's words in a line (see above), for the renderer and the word-for-word test.
+export const lineParts = (l) => (l && typeof l === 'object' && !Array.isArray(l) ? [].concat(l.say) : [].concat(l));

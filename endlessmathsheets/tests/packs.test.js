@@ -58,7 +58,7 @@ test('the PDFs on disk were made from the current packs', () => {
 });
 
 test('handouts say only what their guides say, on one page each', async () => {
-  const { HANDOUTS } = await import('../src/content/handouts.js');
+  const { HANDOUTS, lineParts } = await import('../src/content/handouts.js');
   const { GUIDES } = await import('../src/content/guides.js');
   const { f, mx } = await import('../src/site/work.js');
   // Text only: tags become spaces, so markup such as the no-wrap spans does not count.
@@ -69,7 +69,7 @@ test('handouts say only what their guides say, on one page each', async () => {
       assert.ok(g, `${h.file}: no guide ${slug}`);
       return plain(g.body({ h2: (t) => `<h2>${t}</h2>`, f, mx, a: (s, t) => t }));
     }).join(' ');
-    for (const s of h.sections) for (const line of s.lines.flat()) assert.ok(text.includes(plain(line)), `${h.file}: not in the guide: ${plain(line)}`);
+    for (const s of h.sections) for (const line of s.lines.flatMap(lineParts)) assert.ok(text.includes(plain(line)), `${h.file}: not in the guide: ${plain(line)}`);
     assertFresh(h.file, handoutHtml(h));
     const pdf = readFileSync(join(ROOT, 'src/static/packs', `${h.file}.pdf`), 'latin1');
     assert.equal((pdf.match(/\/Type\s*\/Page[^s]/g) || []).length, 1, `${h.file}: one page`);

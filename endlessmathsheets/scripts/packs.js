@@ -13,7 +13,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import site from '../site.config.js';
 import { WORKSHEETS } from '../src/content/worksheets.js';
 import { PACKS, packDays } from '../src/content/packs.js';
-import { HANDOUTS } from '../src/content/handouts.js';
+import { HANDOUTS, lineParts } from '../src/content/handouts.js';
 import { worksheetConfig } from '../src/site/pages.js';
 import { makeWorksheet } from '../src/engine/index.js';
 
@@ -79,19 +79,24 @@ html, body { margin: 0; background: #fff; }
 
 // A one-page handout: lines taken from the guides, in boxes, two columns.
 export function handoutHtml(h) {
-  const boxes = h.sections.map((s) => `<section class="ho-box"><h2>${esc(s.h)}${s.ask ? `: ${s.ask}` : ''}</h2>${s.lines.map((l) => `<p>${[].concat(l).join(' ')}</p>`).join('')}</section>`).join('');
+  const boxes = h.sections.map((s) => `<section class="ho-box"><h2>${esc(s.h)}${s.ask ? `: ${s.ask}` : ''}</h2>${s.lines.map((l) => `<p>${l.ask ? `<b class="ho-ask">${l.ask}:</b> ` : ''}${lineParts(l).join(' ')}</p>`).join('')}</section>`).join('');
   const from = h.guides.map((g) => `${esc(site.domain)}/guides/${esc(g)}/`).join(' and ');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(h.title)}</title><link rel="stylesheet" href="/assets/site.css"><style>
 @page { size: letter; margin: 0.45in; }
 html, body { margin: 0; background: #fff; color: #16203a; }
 .ho { font-family: var(--font-body); font-size: ${h.size || 13}px; line-height: 1.45; }
 .ho .nw { white-space: nowrap; }
+.ho .wrong { color: #b4232c; text-decoration: line-through; text-decoration-thickness: 2px; }
+.ho .wrong::before { content: '✗ '; text-decoration: none; display: inline-block; font-weight: 800; }
+.ho .right { color: #15803d; }
+.ho .right::before { content: '✓ '; font-weight: 800; }
+.ho .ho-ask { color: #1f4fbf; }
 .ho h1 { font: 800 30px/1.1 var(--font-display); margin: 0; }
 .ho-sub { margin: 4px 0 12px; color: #55607a; font-size: 12px; }
 .ho-grid { columns: 2; column-gap: 14px; }
-.ho-box { break-inside: avoid; border: 1.5px solid #c9d4e6; border-radius: 10px; padding: 8px 12px 4px; margin: 0 0 12px; }
+.ho-box { break-inside: avoid; border: 1.5px solid #c9d4e6; border-radius: 10px; padding: 10px 14px 6px; margin: 0 0 16px; }
 .ho-box h2 { font: 800 1.15em/1.25 var(--font-display); margin: 0 0 4px; color: #1f4fbf; }
-.ho-box p { margin: 0 0 6px; }
+.ho-box p { margin: 0 0 8px; }
 .ho .fr { font-size: 0.95em; }
 .ho-foot { margin-top: 6px; color: #55607a; font-size: 11px; }
 </style></head><body><div class="ho" data-one-page><h1>${esc(h.title)}</h1><p class="ho-sub">A one-page summary of the guide${h.guides.length > 1 ? 's' : ''} at ${from}</p>

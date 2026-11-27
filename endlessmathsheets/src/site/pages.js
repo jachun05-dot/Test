@@ -5,6 +5,7 @@ import { hashString, seedToCode, makeRng } from '../engine/rng.js';
 import { GENERATORS } from '../engine/generators.js';
 import { CONTROLS, FORMAT_LABELS } from '../content/worksheets.js';
 import { HANDOUTS } from '../content/handouts.js';
+import { PACKS } from '../content/packs.js';
 import { GRADE_MORE, YEAR_MORE } from '../content/levels.js';
 import { workedExample } from './explain.js';
 import { addWork, subWork, mulWork, divWork, decWork, busWork, f, mx, clockFig } from './work.js';
@@ -669,6 +670,7 @@ ${crumbs(ctx, crumbItems)}
 <header class="hub-head"><h1>${esc(cat.title)}</h1><p class="lede">${esc(cat.lede)}</p><p class="count">${list.length} worksheet makers · answer keys included · no sign-up</p>${cat.byline ? `<p class="byline">Made and checked by Endless Math Sheets, an independent publisher. Every answer key is calculated by the same code that makes the problems. <a href="${ctx.link('/about/')}">About us</a></p>` : ''}</header>
 ${quick ? quick.html : ''}
 ${groups}
+${packPromo(ctx, path)}
 ${cat.slug === 'maths' ? yearStrip(ctx, 'Worksheets by year') : ''}
 ${adSlot(ctx, 'bottom')}
 <div class="hub-guide">
@@ -826,6 +828,7 @@ ${jsonScript('demo-config', demoCfg)}
 </div>
 </div></section>
 <section class="wrap home-sec" id="topics" aria-labelledby="topics-h"><h2 id="topics-h">Topics</h2><ul class="tiles">${topicTiles}</ul></section>
+${packPromo(ctx, '/', true)}
 <section class="wrap home-sec" aria-labelledby="grades-h"><h2 id="grades-h">Worksheets by grade</h2><ul class="grade-row">${gradeLinks}</ul></section>
 <section class="wrap home-sec features" aria-labelledby="why-h"><h2 id="why-h">Made for printing</h2>
 <ul class="feature-list">
@@ -1050,6 +1053,13 @@ ${uk.length ? `<section class="ws-group"><h2>UK and Australia</h2><ul class="gui
 }
 
 // ---------- free PDF packs ----------
+// A short link to each pack that lists this page in linkFrom.
+function packPromo(ctx, path, section = false) {
+  const html = PACKS.filter((p) => (p.linkFrom || []).includes(path))
+    .map((p) => `<p class="pack-promo"><a href="${ctx.link(`/${p.slug}/`)}">${esc(p.title)} Packets</a> ${esc(p.promo)}</p>`)
+    .join('');
+  return html && section ? `<section class="wrap home-sec">${html}</section>` : html;
+}
 
 const ordinal = (g) => (g === 1 ? '1st' : g === 2 ? '2nd' : g === 3 ? '3rd' : `${g}th`);
 
@@ -1064,8 +1074,8 @@ export function packPage(ctx, pack, packDays) {
     const review = days.filter((d) => d.review).length;
     return `<li class="pack" id="grade-${g.grade}"><img src="${L(`/packs/${file}.jpg`)}" width="300" height="399" loading="lazy" alt="Cover of the ${esc(ordinal(g.grade))} grade pack, listing its ${days.length} days">
 <div class="pack-body"><h2>${esc(ordinal(g.grade))} grade</h2><p class="pack-meta">${pages(days)} pages · PDF, US Letter · Days 1–${review} are review</p><p>${esc(g.note)}</p>
-<ol class="pack-days">${days.map((d) => `<li><a href="${L(`/${d.ws.slug}/`)}">${esc(d.name)}</a></li>`).join('')}</ol>
-<p><a class="btn btn-primary" href="${L(`/packs/${file}.pdf`)}" download>Download the ${esc(ordinal(g.grade))} grade PDF</a></p></div></li>`;
+<p class="pack-get"><a class="btn btn-primary" href="${L(`/packs/${file}.pdf`)}" download>Download the ${esc(ordinal(g.grade))} grade PDF</a></p>
+<h3 class="pack-days-h">The ${days.length} days</h3><ol class="pack-days">${days.map((d) => `<li><a href="${L(`/${d.ws.slug}/`)}">${esc(d.name)}</a></li>`).join('')}</ol></div></li>`;
   }).join('');
   const main = `<main id="main" class="wrap hub">
 ${crumbs(ctx, crumbItems)}

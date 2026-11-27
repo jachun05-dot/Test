@@ -10,6 +10,9 @@ export const PACKS = [
     title: 'Winter Break Math Review',
     file: (g) => `winter-break-math-review-grade-${g}`,
     seed: 410000,
+    // Pages that show a short link to this pack.
+    linkFrom: ['/', '/christmas-math-worksheets/'],
+    promo: 'One worksheet a day for 10 days, grades 1–6, with answer keys. Free PDF downloads, no sign-up.',
     grades: [
       {
         grade: 1,

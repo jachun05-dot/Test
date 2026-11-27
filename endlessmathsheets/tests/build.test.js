@@ -153,6 +153,10 @@ test('pack page offers every PDF with no sign-up, and links each day to its work
     const html = readFileSync(join(DIST, pack.slug, 'index.html'), 'utf8');
     const main = html.match(/<main[\s\S]*<\/main>/)[0];
     assert.doesNotMatch(main, /<form|type="email"|newsletter|subscribe/i, 'no sign-up on the pack page');
+    for (const from of pack.linkFrom) {
+      const src = readFileSync(join(DIST, from, 'index.html'), 'utf8');
+      assert.ok(src.includes(`href="/${pack.slug}/"`), `${from} links the pack`);
+    }
     for (const g of pack.grades) {
       assert.match(main, new RegExp(`href="/packs/${pack.file(g.grade)}\\.pdf" download`));
       for (const d of packDays(pack, g, WORKSHEETS)) assert.ok(main.includes(`href="/${d.ws.slug}/"`), `${d.ws.slug} linked`);
