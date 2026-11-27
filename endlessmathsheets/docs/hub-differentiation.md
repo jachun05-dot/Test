@@ -124,24 +124,24 @@ Search Console(도메인 속성):
 | 주소 | 마지막 크롤링 | 고친 날 | 고친 것 | 재요청 |
 |---|---|---|---|---|
 | /telling-time/ | 11-24 | — | 안 고침(허브, 메뉴·바닥글에서 이미 모든 쪽이 링크) | |
-| /multiplication/3-digit-by-3-digit/ | 11-24 | 11-27 | 받는 본문 링크 6 → 8 | |
-| /decimals/decimal-place-value/ | 11-25 | 11-27 | 9 → 10 (큰 수 비교 쪽에서) | |
-| /fractions/adding-unlike-denominators/ | 11-25 | 11-27 | 6 → 10 | |
-| /division/long-division-4-digit-by-1-digit/ | 11-25 | 11-27 | 5 → 9 | |
-| /subtraction/3-digit-with-regrouping/ | 11-25 | 11-27 | 13 → 15 | |
+| /multiplication/3-digit-by-3-digit/ | 11-24 | 11-27 | 받는 본문 링크 6 → 8 | 11-27 요청됨 |
+| /decimals/decimal-place-value/ | 11-25 | 11-27 | 9 → 10 (큰 수 비교 쪽에서) | 11-28 예정 |
+| /fractions/adding-unlike-denominators/ | 11-25 | 11-27 | 6 → 10 | 11-27 요청됨 |
+| /division/long-division-4-digit-by-1-digit/ | 11-25 | 11-27 | 5 → 9 | 11-27 요청됨 |
+| /subtraction/3-digit-with-regrouping/ | 11-25 | 11-27 | 13 → 15 | 11-27 요청됨 |
 | /decimals/adding-and-subtracting-decimals/ | 11-25 | — | 11 그대로(소수 형제 쪽이 이미 모두 링크, 다른 분류 짝은 Codex가 억지라 해서 뺌) | |
 | /integers/ | 11-25 | — | 안 고침(허브) | |
 | /guides/long-division-steps/ | 11-25 | — | 안 고침(가이드, 관련 학습지에서 이미 링크) | |
 | /4th-grade-math-worksheets/ | 11-25 | — | 안 고침(학년 허브, 바닥글에서 모든 쪽이 링크) | |
-| /division/long-division-3-digit-by-1-digit/ | 11-26 | 11-27 | 6 → 10 | |
-| /multiplication/100-facts-timed-test/ | 11-26 | 11-27 | 8 → 12 | |
+| /division/long-division-3-digit-by-1-digit/ | 11-26 | 11-27 | 6 → 10 | 11-27 요청됨 |
+| /multiplication/100-facts-timed-test/ | 11-26 | 11-27 | 8 → 12 | 11-27 요청됨 |
 | /fractions/comparing-fractions/ | 11-26 | — | 18 그대로(형제 쪽이 이미 카드로 링크) | |
 | /guides/addition-with-regrouping/ | 11-26 | — | 안 고침(가이드) | |
 | /guides/equivalent-fractions/ | 11-26 | — | 안 고침(가이드) | |
-| /multiplication/2-digit-by-1-digit/ | 11-26 | 11-27 | 5 → 9 | |
-| /rounding/nearest-10/ | 11-26 | 11-27 | 7 → 8 (3자리 수 비교 쪽에서) | |
+| /multiplication/2-digit-by-1-digit/ | 11-26 | 11-27 | 5 → 9 | 11-27 요청됨 |
+| /rounding/nearest-10/ | 11-26 | 11-27 | 7 → 8 (3자리 수 비교 쪽에서) | 11-28 예정 |
 | /telling-time/quarter-hour/ | 11-26 | — | 8 그대로(시계 형제 쪽이 이미 모두 링크) | |
-| /division/dividing-by-3/ | 11-27 요청 | 11-27 | 23 → 24 (3단 쪽에서) | |
+| /division/dividing-by-3/ | 11-27 요청 | 11-27 | 23 → 24 (3단 쪽에서) | 11-28 예정(배포 전 요청이라 다시) |
 
 #### 11-27 고친 것: "Step before / Next step" 한 줄 (대표님 결정 (나))
 
@@ -161,6 +161,8 @@ Search Console(도메인 속성):
   - 덧셈 5자리·뺄셈 4자리 → 소수 덧셈뺄셈 짝은 억지라는 지적이 있어서 뺐다.
 - 학습지 13쪽 중 10쪽이 늘었다. 허브 3·가이드 3은 바꾸지 않았다. 이미 메뉴·바닥글·관련 학습지에서 링크하고 있어서다.
 - 12/6에 변화가 없으면 링크 방식이 아니라 "닮은 쪽 합치기"를 검토한다.
+- 11-27 재요청 7건은 누르기 전 모두 미등록이었고, 7건 모두 "색인 생성 요청됨"을 확인했다. 남은 3건은 11-28에 누른다.
+- "3-digit by 3-digit" 검색어로 노출된 쪽은 /multiplication/3-digit-by-3-digit/ 하나뿐이다(최근 28일 노출 13, 평균 12.5위). 기간 안에 한때 등록됐다가 빠진 것으로 보인다.
 
 12/6 비교 때 이 19쪽 중 등록된 수를 같이 센다.
 
