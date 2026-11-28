@@ -141,7 +141,7 @@ Search Console(도메인 속성):
 | /multiplication/2-digit-by-1-digit/ | 11-26 | 11-27 | 5 → 9 | 11-27 요청됨 |
 | /rounding/nearest-10/ | 11-26 | 11-27 | 7 → 8 (3자리 수 비교 쪽에서) | 11-28 요청됨 |
 | /telling-time/quarter-hour/ | 11-26 | — | 8 그대로(시계 형제 쪽이 이미 모두 링크) | |
-| /division/dividing-by-3/ | 11-27 요청 | 11-27 | 23 → 24 (3단 쪽에서) | 11-28 한도 초과로 미룸(11-28 저녁 재시도) |
+| /division/dividing-by-3/ | 11-27 요청 | 11-27 | 23 → 24 (3단 쪽에서) | 11-28 저녁 요청됨 |
 
 #### 11-27 고친 것: "Step before / Next step" 한 줄 (대표님 결정 (나))
 
@@ -163,6 +163,7 @@ Search Console(도메인 속성):
 - 12/6에 변화가 없으면 링크 방식이 아니라 "닮은 쪽 합치기"를 검토한다.
 - 11-27 재요청 7건은 누르기 전 모두 미등록이었고, 7건 모두 "색인 생성 요청됨"을 확인했다. 남은 3건은 11-28에 누른다.
 - 11-28 재요청(총괄): 2건 요청됨. /decimals/decimal-place-value/와 /rounding/nearest-10/이고, 둘 다 누르기 전 미등록이었다. 3건은 하루 한도를 넘어 미뤘다. /division/dividing-by-3/(미등록 확인만), /decimals/dividing-decimals-by-whole-numbers/, /guides/multiplying-and-dividing-fractions/이고, 11-28 저녁에 총괄이 다시 넣는다.
+- 11-28 저녁(총괄): 3건 요청됨. /division/dividing-by-3/, /guides/multiplying-and-dividing-fractions/, /winter-break-math-review/(새 쪽, 미등록이라 함께)이다. /decimals/dividing-decimals-by-whole-numbers/는 이미 등록돼 있어 요청하지 않았다. 11-28 합계 5건(아침 2 + 저녁 3).
 - "3-digit by 3-digit" 검색어로 노출된 쪽은 /multiplication/3-digit-by-3-digit/ 하나뿐이다(최근 28일 노출 13, 평균 12.5위). 기간 안에 한때 등록됐다가 빠진 것으로 보인다.
 
 12/6 비교 때 이 19쪽 중 등록된 수를 같이 센다.
@@ -195,7 +196,7 @@ Search Console(도메인 속성):
 - 분수 가이드 본문 맨 앞에 곱셈·나눗셈 규칙 요약 두 문장. 정수 가이드 설명문 162→152자("plus free worksheets").
 - 5자리 덧셈 "With Regrouping"은 뺐다(무작위 문제의 약 4%는 받아올림 없음).
 - 운영 확인: 5쪽 모두 200, title·설명문이 빌드와 같음. 360·390px 가로 넘침 0. 응답 400~740ms(첫 요청 캐시 전 포함).
-- 색인 재요청 대상: 제목이 바뀐 소수 쪽, 첫머리가 바뀐 분수 가이드. 11-28에 하루 한도를 넘어 둘 다 미뤘다. 11-28 저녁에 재시도한다.
+- 색인 재요청 대상: 제목이 바뀐 소수 쪽, 첫머리가 바뀐 분수 가이드. 11-28 저녁 결과: 분수 가이드는 요청됨, 소수 쪽은 이미 등록돼 요청 불필요.
 
 ## 11-27 겨울방학 복습 묶음·한 장 안내 배포 (대표님 승인)
 
