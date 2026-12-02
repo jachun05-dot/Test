@@ -70,7 +70,7 @@ export const HANDOUTS = [
   {
     file: 'integer-sign-rules',
     title: 'Integer Sign Rules',
-    size: 16,
+    size: 15,
     guides: ['integers'],
     sections: [
       {

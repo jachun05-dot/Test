@@ -163,3 +163,60 @@ test('pack page offers every PDF with no sign-up, and links each day to its work
     }
   }
 });
+
+test('only worksheet pages and the four kept guides carry the maker; other hubs and guides show a card with no problems', async () => {
+  const { QUICK, MAKER_KEPT } = await import('../src/site/pages.js');
+  const withMaker = [];
+  for (const file of htmlFiles(DIST)) {
+    const html = readFileSync(file, 'utf8');
+    if (html.includes('id="maker"')) withMaker.push(file.slice(DIST.length).replace(/\\/g, '/').replace(/index\.html$/, ''));
+  }
+  const { WORKSHEETS } = await import('../src/content/worksheets.js');
+  const sheets = new Set(WORKSHEETS.map((w) => `/${w.slug}/`));
+  assert.deepEqual(withMaker.filter((p) => !sheets.has(p)).sort(), [...MAKER_KEPT].sort());
+  for (const path of Object.keys(QUICK)) {
+    if (MAKER_KEPT.has(path)) continue;
+    const html = readFileSync(join(DIST, path, 'index.html'), 'utf8');
+    const card = html.match(/<section class="quick quick-card"[\s\S]*?<\/section>/)?.[0];
+    assert.ok(card, `${path}: no worksheet card`);
+    assert.ok(!/class="sheet|class="prob|Answer key/.test(card), `${path}: card repeats the worksheet`);
+    assert.match(card, /<img src="\/thumbs\/[^"]+\.jpg" width="300" height="\d+"/, `${path}: card picture`);
+    assert.ok(!html.includes('/assets/js/app.js'), `${path}: still loads the maker script`);
+  }
+});
+
+// Statutory requirements as worded on gov.uk (checked 2026-12-02), so a quote cannot drift from the source.
+const QUOTES = [
+  'count to and across 100, forwards and backwards, beginning with 0 or 1, or from any given number',
+  'represent and use number bonds and related subtraction facts within 20',
+  'tell the time to the hour and half past the hour and draw the hands on a clock face to show these times',
+  'recall and use addition and subtraction facts to 20 fluently, and derive and use related facts up to 100',
+  'recall and use multiplication and division facts for the 2, 5 and 10 multiplication tables, including recognising odd and even numbers',
+  'tell and write the time to five minutes, including quarter past/to the hour and draw the hands on a clock face to show these times',
+  'add and subtract numbers with up to 3 digits, using formal written methods of columnar addition and subtraction',
+  'recall and use multiplication and division facts for the 3, 4 and 8 multiplication tables',
+  'estimate and read time with increasing accuracy to the nearest minute',
+  'add and subtract numbers with up to 4 digits using the formal written methods of columnar addition and subtraction where appropriate',
+  'recall multiplication and division facts for multiplication tables up to 12 × 12',
+  'multiply two-digit and three-digit numbers by a one-digit number using formal written layout',
+  'multiply numbers up to 4 digits by a one- or two-digit number using a formal written method, including long multiplication for two-digit numbers',
+  'divide numbers up to 4 digits by a one-digit number using the formal written method of short division and interpret remainders appropriately for the context',
+  'multiply multi-digit numbers up to 4 digits by a two-digit whole number using the formal written method of long multiplication',
+  'divide numbers up to 4 digits by a two-digit whole number using the formal written method of long division, and interpret remainders as whole number remainders, fractions, or by rounding, as appropriate for the context',
+];
+
+test('year pages quote the National Curriculum with its source and link the sheets that practise it', async () => {
+  const { YEARS } = await import('../src/content/years.js');
+  for (const y of YEARS) {
+    const html = readFileSync(join(DIST, y.slug, 'index.html'), 'utf8');
+    assert.ok(y.curriculum.length >= 2, y.slug);
+    for (const [, text, slugs] of y.curriculum) {
+      assert.ok(QUOTES.includes(text), `${y.slug}: quote not in the checked list: ${text}`);
+      const item = html.split('<li>').find((li) => li.includes(`<q>${text}`));
+      assert.ok(item, `${y.slug}: ${text}`);
+      for (const s of slugs) assert.ok(item.split('</li>')[0].includes(`href="/${s}/"`), `${y.slug}: ${s} not linked under its requirement`);
+    }
+    assert.match(html, /national-curriculum-in-england-mathematics-programmes-of-study[^>]*>Mathematics programmes of study/);
+    assert.match(html, /Open Government Licence v3\.0/);
+  }
+});

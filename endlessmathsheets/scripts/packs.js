@@ -56,18 +56,18 @@ ${days.map((d, i) => `<tr><td>${d.day}</td><td>${esc(d.name)}${d.review ? ' <i>r
 html, body { margin: 0; background: #fff; }
 .sheets { display: block; }
 .sheets .sheet, .pg { break-after: page; width: 100%; box-shadow: none; border-radius: 0; }
-.pg { aspect-ratio: 7.5 / 9.95; box-sizing: border-box; font-family: var(--font-body); color: #16203a; position: relative; overflow: hidden; }
+.pg { aspect-ratio: 7.5 / 9.95; box-sizing: border-box; font-family: var(--font-sheet); color: #16203a; position: relative; overflow: hidden; }
 .cover { border: 3px solid #1f4fbf; border-radius: 18px; padding: 52px 48px; display: flex; flex-direction: column; }
 .cv-kick { margin: 0; font: 800 22px/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: #1f4fbf; }
 .cover h1 { font: 800 62px/1.02 var(--font-display); margin: 16px 0 0; letter-spacing: -.02em; }
-.cv-sub { font: 700 22px/1.3 var(--font-body); margin: 16px 0 0; color: #55607a; }
+.cv-sub { font: 600 22px/1.3 var(--font-sheet); margin: 16px 0 0; color: #55607a; }
 .cv-list { list-style: none; padding: 0; margin: 40px 0 0; display: grid; gap: 10px; font-size: 20px; }
 .cv-list li { border-bottom: 2px dotted #d6deea; padding-bottom: 8px; }
 .cv-list b { display: inline-block; min-width: 84px; font: 800 20px/1 var(--font-display); color: #1f4fbf; }
 .cv-foot { margin-top: auto; font-size: 22px; }
 .cv-brand { margin: 14px 0 0; font: 800 20px/1 var(--font-display); color: #1f4fbf; }
 .toc { padding: 40px 44px; font-size: 16px; line-height: 1.5; }
-.toc h2 { font: 800 36px/1.1 var(--font-display); margin: 0 0 14px; }
+.toc h2 { font: 800 36px/1.1 var(--font-display); margin: 0 0 14px; color: #16203a; text-transform: none; letter-spacing: 0; } /* site.css styles .toc h2 for the guides' contents box */
 .toc h3 { font: 800 22px/1.2 var(--font-display); margin: 26px 0 8px; }
 .toc table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 15px; }
 .toc th { text-align: left; border-bottom: 2px solid #16203a; padding: 6px; }
@@ -84,7 +84,7 @@ export function handoutHtml(h) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(h.title)}</title><link rel="stylesheet" href="/assets/site.css"><style>
 @page { size: letter; margin: 0.45in; }
 html, body { margin: 0; background: #fff; color: #16203a; }
-.ho { font-family: var(--font-body); font-size: ${h.size || 13}px; line-height: 1.45; }
+.ho { font-family: var(--font-sheet); font-size: ${h.size || 13}px; line-height: 1.45; }
 .ho .nw { white-space: nowrap; }
 .ho .wrong { color: #b4232c; text-decoration: line-through; text-decoration-thickness: 2px; }
 .ho .wrong::before { content: '✗ '; text-decoration: none; display: inline-block; font-weight: 800; }

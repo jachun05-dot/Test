@@ -369,23 +369,46 @@ ${seedFor ? '<button type="button" class="btn peek-btn">Show the whole sheet</bu
 // A maker placed on a hub or guide, with links to the other worksheets on the topic.
 function quickMaker(ctx, ws, { heading, note, others = [], pagePath }) {
   const m = makerSection(ctx, ws, pagePath);
+  const html = `<section class="quick" aria-labelledby="quick-h">
+<div class="quick-head"><h2 id="quick-h">${esc(heading)}</h2><p>${note} <a href="${ctx.link(`/${ws.slug}/`)}">${esc(ws.title)}</a></p></div>
+${m.section}
+${quickChips(ctx, ws, others)}
+</section>`;
+  return { html, scripts: m.scripts, paper: m.paper, maker: true };
+}
+
+// Links to the other worksheets on the topic, under a maker or a worksheet card.
+function quickChips(ctx, ws, others) {
   let chips = others.filter((w) => w && w !== ws);
   // Across several topics (a grade page), take one sheet per topic and name the topic.
   const mixed = new Set(chips.map((w) => w.cat)).size > 1;
   if (mixed) chips = ctx.categories.map((c) => chips.find((w) => w.cat === c.slug)).filter(Boolean);
   chips = chips.slice(0, 8);
   const label = (w) => (mixed ? `${ctx.catBySlug[w.cat].name}: ${w.card}` : w.card);
-  const html = `<section class="quick" aria-labelledby="quick-h">
-<div class="quick-head"><h2 id="quick-h">${esc(heading)}</h2><p>${note} <a href="${ctx.link(`/${ws.slug}/`)}">${esc(ws.title)}</a></p></div>
-${m.section}
-${chips.length ? `<nav class="quick-more" aria-label="Other worksheet makers"><span>Make a different sheet:</span><ul>${chips.map((w) => `<li><a href="${ctx.link(`/${w.slug}/`)}">${esc(label(w))}</a></li>`).join('')}</ul></nav>` : ''}
+  return chips.length ? `<nav class="quick-more" aria-label="Other worksheet makers"><span>Make a different sheet:</span><ul>${chips.map((w) => `<li><a href="${ctx.link(`/${w.slug}/`)}">${esc(label(w))}</a></li>`).join('')}</ul></nav>` : '';
+}
+
+// Picture of a sample page made by scripts/thumbs.js (src/static/thumbs/), so a card can show
+// the sheet without repeating its problems as text.
+export const thumbFile = (ws) => `${ws.slug.replace(/\//g, '-')}.jpg`;
+export const THUMB = { width: 300, letter: 398, a4: 439 }; // the .sheet aspect ratios in site.css
+
+// A card that sends readers to the worksheet page: picture, one line and a link, no problems.
+// Hubs and guides used to carry the whole maker, which repeated the worksheet page.
+function quickCard(ctx, ws, { heading, note, others = [] }) {
+  const href = ctx.link(`/${ws.slug}/`);
+  const h = THUMB[ws.paper === 'a4' ? 'a4' : 'letter'];
+  const html = `<section class="quick quick-card" aria-labelledby="quick-h">
+<div class="qc"><a class="qc-pic" href="${href}" tabindex="-1" aria-hidden="true"><img src="${ctx.link(`/thumbs/${thumbFile(ws)}`)}" width="${THUMB.width}" height="${h}" alt="" loading="lazy" decoding="async"></a>
+<div class="qc-text"><h2 id="quick-h">${esc(heading)}</h2><p>${note}</p><p><a class="btn btn-primary" href="${href}">${esc(ws.title)}</a></p></div></div>
+${quickChips(ctx, ws, others)}
 </section>`;
-  return { html, scripts: m.scripts, paper: m.paper };
+  return { html, scripts: '', paper: null, maker: false };
 }
 
 // Which hubs and guides carry a maker, which worksheet it starts on, and one line
 // (written per page, trusted HTML) on what the sheet practises and who it suits.
-const QUICK = {
+export const QUICK = {
   // topic hubs
   '/addition/': { ws: 'addition/2-digit-with-regrouping', heading: 'Print a 2-digit addition sheet', note: 'Twenty-five stacked sums that each need at least one regroup, the step most 2nd graders practise all spring.' },
   '/subtraction/': { ws: 'subtraction/3-digit-with-regrouping', heading: 'Print a 3-digit subtraction sheet', note: 'Borrowing once or twice per problem, for late 2nd grade and 3rd grade.' },
@@ -432,6 +455,11 @@ const QUICK = {
   '/guides/column-addition-and-subtraction/': { ws: 'maths/column-subtraction-3-digit', heading: 'Practise column subtraction (A4)', note: 'Three-digit column subtraction with exchanging, in UK wording.' },
 };
 
+// Pages that keep the full maker. On 2026-12-02 Google had left out 36 of the 40 hubs and guides
+// with a maker ("crawled, not indexed") but only 1 of the 13 without. These four guides were
+// indexed with the maker and get Bing traffic, so they keep it. All others show a card instead.
+export const MAKER_KEPT = new Set(['/guides/bus-stop-method/', '/guides/integers/', '/guides/number-bonds/', '/guides/order-of-operations/']);
+
 // Reference charts drawn by scripts/chart-pins.js, shown at the top of the matching guide.
 const GUIDE_CHARTS = {
   'long-division-steps': { src: '/pins/chart-long-division-steps.jpg', alt: 'Long division steps chart: divide, multiply, subtract, bring down, with 744 divided by 6 worked out', caption: 'A one-page reminder of the four steps, with 744 ÷ 6 worked out. Print it for a math notebook or the classroom wall.' },
@@ -446,6 +474,7 @@ function quickFor(ctx, path, others) {
   if (!q) return null;
   const ws = ctx.worksheets.find((w) => w.slug === q.ws);
   if (!ws) throw new Error(`QUICK: no worksheet ${q.ws} for ${path}`);
+  if (!MAKER_KEPT.has(path)) return quickCard(ctx, ws, { heading: q.heading, note: q.note, others });
   return quickMaker(ctx, ws, { heading: q.heading, note: q.note, others, pagePath: path });
 }
 
@@ -696,7 +725,7 @@ ${adSlot(ctx, 'bottom')}
     main,
     jsonld,
     lang: cat.slug === 'maths' ? 'en-GB' : 'en',
-    ...(quick ? { scripts: quick.scripts, bodyClass: 'has-maker', paper: quick.paper } : {}),
+    ...(quick?.maker ? { scripts: quick.scripts, bodyClass: 'has-maker', paper: quick.paper } : {}),
   });
 }
 
@@ -719,6 +748,21 @@ function yearStrip(ctx, heading, skip) {
   return `<nav class="grade-strip" aria-label="${esc(heading)}"><h2>${esc(heading)}</h2><ul>${items}</ul></nav>`;
 }
 
+// Statutory requirements for the year, quoted from the National Curriculum, with the sheets that practise each.
+export const CURRICULUM_SOURCE = 'https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study';
+function yearCurriculum(ctx, year) {
+  if (!year.curriculum?.length) return '';
+  const items = year.curriculum.map(([area, text, slugs, cut, label = 'Practise it']) => {
+    const ws = slugs.map((s) => ctx.worksheets.find((w) => w.slug === s) || (() => { throw new Error(`${year.slug}: no worksheet ${s}`); })());
+    const links = ws.length ? `<br><span class="nc-ws">${esc(label)}: ${ws.map((w) => `<a href="${ctx.link(`/${w.slug}/`)}">${esc(w.title)}</a>`).join('; ')}</span>` : '';
+    return `<li><b>${esc(area)}:</b> <q>${esc(text)}${cut ? ' …' : ''}</q>${links}</li>`;
+  }).join('');
+  return `<section class="prose nc" aria-labelledby="nc-h"><h2 id="nc-h">What the National Curriculum says for ${esc(year.name)}</h2>
+<p>Some of the statutory requirements for ${esc(year.name)} maths, word for word, and the worksheets on this site that practise them.</p>
+<ul>${items}</ul>
+<p class="nc-src">Source: <a href="${CURRICULUM_SOURCE}" rel="noopener">Mathematics programmes of study: key stages 1 and 2</a>, Department for Education, 2013. Contains public sector information licensed under the Open Government Licence v3.0.</p></section>`;
+}
+
 export function yearPage(ctx, year) {
   const path = `/${year.slug}/`;
   const list = ctx.worksheets.filter((w) => w.years && w.years.includes(year.key));
@@ -734,6 +778,7 @@ export function yearPage(ctx, year) {
 ${crumbs(ctx, crumbItems)}
 <header class="hub-head"><h1>${esc(year.title)}</h1><p class="lede">${esc(year.intro)}</p><p class="count">${list.length} A4 worksheet makers for ${esc(year.name)} · answer keys included</p></header>
 ${byGroup}
+${yearCurriculum(ctx, year)}
 ${adSlot(ctx, 'bottom')}
 ${levelMore(ctx, YEAR_MORE[year.key], true)}
 ${yearStrip(ctx, 'Other years', year.key)}
@@ -780,7 +825,7 @@ ${levelMore(ctx, GRADE_MORE[grade.key], false)}
     path,
     main,
     jsonld: [breadcrumbLd(ctx, crumbItems)],
-    ...(quick ? { scripts: quick.scripts, bodyClass: 'has-maker', paper: quick.paper } : {}),
+    ...(quick?.maker ? { scripts: quick.scripts, bodyClass: 'has-maker', paper: quick.paper } : {}),
   });
 }
 
@@ -1023,9 +1068,9 @@ ${others.length ? `<section class="related" aria-labelledby="more-g"><h2 id="mor
     main,
     jsonld,
     lang: g.uk ? 'en-GB' : 'en',
-    paper: quick ? quick.paper : g.uk ? 'a4' : 'letter',
+    paper: quick?.maker ? quick.paper : g.uk ? 'a4' : 'letter',
     ogType: 'article', // guides are articles: enables Pinterest article rich Pins
-    ...(quick ? { scripts: quick.scripts, bodyClass: 'has-maker' } : {}),
+    ...(quick?.maker ? { scripts: quick.scripts, bodyClass: 'has-maker' } : {}),
   });
 }
 

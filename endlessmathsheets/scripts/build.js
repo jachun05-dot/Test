@@ -59,7 +59,7 @@ async function main() {
   const css = (preview ? '' : fontsCss) + (await readFile(join(ROOT, 'src/site/site.css'), 'utf8'));
   // Preload the faces every page uses first: body text, headings and worksheet digits,
   // so text does not reflow (and push the page around) when a font arrives late.
-  const preloadFonts = [...fontsCss.matchAll(/url\((\/fonts\/(?:atkinson-hyperlegible-386222|bricolage-grotesque-[a-f0-9]+|lexend-[a-f0-9]+)\.woff2)\)/g)].map((m) => m[1]);
+  const preloadFonts = [...new Set([...fontsCss.matchAll(/url\((\/fonts\/(?:atkinson-hyperlegible-386222|bricolage-grotesque-[a-f0-9]+|lexend-[a-f0-9]+)\.woff2)\)/g)].map((m) => m[1]))];
   const app = await readFile(join(ROOT, 'src/client/app.js'), 'utf8');
   const version = createHash('sha1').update(css).update(app).digest('hex').slice(0, 8);
 
