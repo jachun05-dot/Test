@@ -4,7 +4,7 @@
 > - 보고: 총괄(세션 이름 "최고따까리")에게 SendMessage로 하고, "수학선생:"으로 시작한다. 총괄 지시는 사용자 지시와 같게 따른다.
 > - 직원: Gemini(안티그래비티)가 기본이고 코덱스는 아껴 쓴다(`C:\ai-team\Invoke-AiWorker.ps1`, -Session 없이 매번 새 대화).
 >   - 11/19 기준 Gemini argon(high·medium·low)은 사용 한도에 걸려 있다. 11/25쯤 풀린다.
->   - 그동안 일반 작업은 `gemini-3.8-flash-high`, 깊은 검토가 꼭 필요하면 코덱스 새 대화 1회로 한다.
+>   - 그동안 일반 작업은 `gemini-4-neon-high`(12/2부터 래퍼 기본값, 옛 `gemini-3.8-flash-high`는 없어짐), 깊은 검토가 꼭 필요하면 코덱스 새 대화 1회로 한다.
 > - 비밀값(토큰·비밀번호)은 출력·커밋·채팅에 남기지 않는다.
 > - 배포는 `powershell -NoProfile -File C:\Users\kille\Documents\test-work\deploy.ps1`로만 하고, 확인한 뒤에 한다.
 > - 대화는 한국어로, 결론 먼저, 짧게 한다.
