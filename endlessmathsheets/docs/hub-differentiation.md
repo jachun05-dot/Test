@@ -220,4 +220,4 @@ Search Console(도메인 속성):
   - PDF 3개와 그림 1개가 저장소 파일과 같다(해시 일치).
   - 360·390px 가로 넘침 0. 폰 로드 0.4~1.3초.
 - 되돌리기: `git revert 22ce4df 35a824a` 뒤 deploy.ps1로 배포한다. 또는 Cloudflare에서 이전 Worker 버전으로 되돌린다.
-- 2주 뒤(12-16 무렵) 36쪽 중 등록된 수를 센다. 생성기를 유지한 가이드 4편이 등록을 유지하는지도 함께 본다.
+- 2주 뒤(12-16 무렵) 36쪽 중 등록된 수를 센다. 생성기를 유지한 가이드 4편이 등록을 유지하는지도 함께 본다.- 색인 재요청(총괄): 12-02에 1~8번 요청됨. /christmas-math-worksheets/, /telling-time/, /6th-grade-math-worksheets/, /decimals/, /guides/column-addition-and-subtraction/, /guides/addition-facts-strategies/, /addition/, /integers/이다. 9~36번은 매일 저녁 8쪽씩 넣는다(대기 목록 C:\ai-team\math-index-queue.txt). 12-16에 등록 수를 센다.
