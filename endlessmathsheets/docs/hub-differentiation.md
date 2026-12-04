@@ -221,3 +221,12 @@ Search Console(도메인 속성):
   - 360·390px 가로 넘침 0. 폰 로드 0.4~1.3초.
 - 되돌리기: `git revert 22ce4df 35a824a` 뒤 deploy.ps1로 배포한다. 또는 Cloudflare에서 이전 Worker 버전으로 되돌린다.
 - 2주 뒤(12-16 무렵) 36쪽 중 등록된 수를 센다. 생성기를 유지한 가이드 4편이 등록을 유지하는지도 함께 본다.- 색인 재요청(총괄): 12-02에 1~8번 요청됨. /christmas-math-worksheets/, /telling-time/, /6th-grade-math-worksheets/, /decimals/, /guides/column-addition-and-subtraction/, /guides/addition-facts-strategies/, /addition/, /integers/이다. 9~36번은 매일 저녁 8쪽씩 넣는다(대기 목록 C:\ai-team\math-index-queue.txt). 12-16에 등록 수를 센다.
+
+
+## 12-04 생성기 A·B판 배포 (대표님 결정)
+
+- 배포 2026-12-04 KST, Worker ed848e08, 코드 a81c549(claude/ab-versions). IndexNow 0건(본문 변경 없음).
+- 바뀐 것: 생성기에 "Two versions (A and B)" 상자(app.js가 넣음). 인쇄 순서 A, B, A 정답, B 정답. 쪽마다 A/B 글자와 바닥글 Version 표시. 링크 ?v=2.
+- 쪽 HTML은 그대로다: 배포 전후 운영 204쪽을 dist와 비교(?v= 해시·분석 스크립트 제외) 차이 0. 12-16 측정에 영향 없음.
+- 운영 확인: 2종(2자리 덧셈 받아올림, 2자리×2자리)에서 두 판 4쪽, B가 A와 겹치는 문제 0, ?v=2 링크로 다시 열면 같음, 예전 ?s= 링크는 한 장 그대로. 묶음 PDF 8개 해시가 저장소와 같다.
+- 되돌리기: `git revert a81c549` 뒤 deploy.ps1로 배포한다. 또는 Cloudflare에서 이전 Worker 버전으로 되돌린다.
