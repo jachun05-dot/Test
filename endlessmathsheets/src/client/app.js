@@ -26,6 +26,23 @@ function fillBackgrounds(form) {
   }
 }
 
+// "Two versions" is added here, not in the page HTML, so the page text stays the same.
+// It goes after "Name and date line", with a note shown when the versions must share problems.
+function addVersionsBox(form) {
+  if (!form || form.elements.versions) return null;
+  const checks = form.querySelector('.field.checks');
+  if (!checks) return null;
+  const label = document.createElement('label');
+  label.className = 'check';
+  label.innerHTML = '<input type="checkbox" name="versions" id="o-versions"><span>Two versions (A and B) with different problems</span>';
+  checks.append(label);
+  const note = document.createElement('p');
+  note.className = 'ver-note';
+  note.hidden = true;
+  checks.append(note);
+  return note;
+}
+
 function readJson(id) {
   const el = document.getElementById(id);
   if (!el) return null;
@@ -126,6 +143,7 @@ function initMaker(root, cfg) {
   const sheets = $('#sheets', root);
   const form = $('#opts', root);
   fillBackgrounds(form);
+  const verNote = addVersionsBox(form);
   const codeEl = $('#sheet-code', root);
   const status = $('#status', root);
 
@@ -138,6 +156,7 @@ function initMaker(root, cfg) {
     name: true,
     paper: cfg.paper || 'letter',
     bg: '',
+    versions: 1,
     params: {},
   };
 
@@ -156,6 +175,7 @@ function initMaker(root, cfg) {
   if (q.get('p') === 'a4' || q.get('p') === 'letter') state.paper = q.get('p');
   // Own keys only: ?bg=constructor must not match an inherited property.
   if (Object.hasOwn(BACKGROUNDS, q.get('bg') || '')) state.bg = q.get('bg');
+  if (q.get('v') === '2' && verNote) state.versions = 2;
   for (const c of cfg.controls) {
     if (!q.has(c.id)) continue;
     const allowed = c.options.map(([v]) => String(v));
@@ -178,6 +198,7 @@ function initMaker(root, cfg) {
     form.elements.name.checked = state.name;
     form.elements.paper.value = state.paper;
     if (form.elements.bg) form.elements.bg.value = state.bg;
+    if (form.elements.versions) form.elements.versions.checked = state.versions === 2;
     for (const c of cfg.controls) {
       const v = state.params[c.id] ?? cfg.params[c.id];
       if (c.type === 'chips') {
@@ -197,6 +218,7 @@ function initMaker(root, cfg) {
     state.name = form.elements.name.checked;
     state.paper = form.elements.paper.value;
     state.bg = form.elements.bg && Object.hasOwn(BACKGROUNDS, form.elements.bg.value) ? form.elements.bg.value : '';
+    state.versions = form.elements.versions && form.elements.versions.checked ? 2 : 1;
     for (const c of cfg.controls) {
       if (c.type === 'chips') {
         const boxes = [...form.querySelectorAll(`input[name="${c.id}"]`)];
@@ -223,6 +245,7 @@ function initMaker(root, cfg) {
     if (!state.name) p.set('nm', '0');
     if (state.paper !== (cfg.paper || 'letter')) p.set('p', state.paper);
     if (state.bg) p.set('bg', state.bg);
+    if (state.versions === 2) p.set('v', '2');
     for (const c of cfg.controls) {
       const v = state.params[c.id];
       if (v === undefined) continue;
@@ -238,8 +261,14 @@ function initMaker(root, cfg) {
   }
 
   function render() {
-    const { html } = makeWorksheet(cfg, state);
+    const { html, shared } = makeWorksheet(cfg, state);
     sheets.innerHTML = html;
+    if (verNote) {
+      verNote.hidden = !shared;
+      verNote.textContent = shared
+        ? `These settings allow only a few different problems, so ${shared} of the ${state.count} problems on version B also appear on version A.`
+        : '';
+    }
     upgradeBorders(sheets);
     sheets.dataset.paper = state.paper;
     sheets.dataset.printKey = state.key ? '1' : '0';

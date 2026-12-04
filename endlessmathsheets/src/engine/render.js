@@ -385,7 +385,11 @@ export function renderSheets(problems, o) {
     const theme = bg ? null : THEMES[o.theme];
     const inCls = `sh-in${theme ? ` th th-${o.theme}` : ''}${o.uk ? ' sh-uk' : ''}`;
     const padStyle = bg ? ` style="padding:${pad.t}cqw ${pad.r}cqw ${pad.b}cqw ${pad.l}cqw"` : '';
-    const nt = bg ? narrowTitle(o.title, key, 100 - pad.l - pad.r) : null;
+    // A or B when the maker prints two versions: a letter box before the title and the
+    // version in the footer, on the worksheet and on its answer key.
+    const ver = o.version ? `<span class="sh-ver">${esc(o.version)}</span>` : '';
+    const fitTitle = o.version ? `${o.title}   ` : o.title; // room for the letter box
+    const nt = bg ? narrowTitle(fitTitle, key, 100 - pad.l - pad.r) : null;
     // The small copy shows at once; the browser script swaps in the full picture (and
     // printing waits for it). See smallBg and app.js upgradeBorders.
     const bgImg = bg && !key ? `<img class="sh-bg" src="${smallBg(bg.src)}" data-full="${bg.src}" alt="" decoding="async">` : '';
@@ -393,17 +397,18 @@ export function renderSheets(problems, o) {
     const art = theme ? `<div class="sh-art">${theme.strip.map((b) => svgIcon(b)).join('')}</div>` : '';
     return (
       `<section class="sheet${key ? ' is-key' : ''}">${bgImg}<div class="${inCls}"${padStyle}>` +
-      `<header class="sh-head">${fields}<div class="sh-titlebar"><h2 class="sh-title${nt ? nt.cls : titleSize(o.title, key, !!theme)}"${nt ? nt.style : ''}>${badge}${icon}${esc(o.title)}</h2>${score}</div>` +
+      `<header class="sh-head">${fields}<div class="sh-titlebar"><h2 class="sh-title${nt ? nt.cls : titleSize(fitTitle, key, !!theme)}"${nt ? nt.style : ''}>${badge}${ver}${icon}${esc(o.title)}</h2>${score}</div>` +
       `<p class="sh-instr">${esc(o.instructions)}</p></header>` +
       `<div class="sh-grid sh-${o.format}" style="--cols:${plan.cols};--rows:${plan.rows};--fs:${plan.fs};--gy:${plan.rowGap}">${cells}</div>` +
       art +
-      `<footer class="sh-foot"><span>${esc(o.site || '')}</span><span>Sheet ${esc(o.code || '')}${pageNote}</span></footer>` +
+      `<footer class="sh-foot"><span>${esc(o.site || '')}</span><span>Sheet ${esc(o.code || '')}${o.version ? ` &middot; Version ${esc(o.version)}` : ''}${pageNote}</span></footer>` +
       '</div></section>'
     );
   };
   const defs = problems.some((p) => p.type === 'clock') ? CLOCK_DEFS : '';
-  const html = defs + pages.map((l, i) => sheet(l, i, false)).join('') + pages.map((l, i) => sheet(l, i, true)).join('');
-  return { html, plan, pages: total };
+  const sheetsHtml = pages.map((l, i) => sheet(l, i, false)).join('');
+  const keysHtml = pages.map((l, i) => sheet(l, i, true)).join('');
+  return { html: defs + sheetsHtml + keysHtml, plan, pages: total, defs, sheetsHtml, keysHtml };
 }
 
 // A read-only clock (used by the teaching guides).
