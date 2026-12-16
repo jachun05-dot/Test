@@ -114,3 +114,16 @@
 3. D(계절 10쪽 noindex)를 할지, 크리스마스는 12-26 뒤로 할지
 4. 301을 바로 쓸지, 2주 302 뒤 301로 바꿀지
 5. 보류한 N으로 나누기 8쪽은 내보내기 자료를 본 뒤 따로 정한다
+
+## 구현 (2026-12-16, 가지 fold-2026-12-16, 배포 전)
+
+- 대표님 결정: A·B·C 17쪽 301(302 없이), D는 추수감사절 5쪽만 지금 noindex, N으로 나누기는 안 건드림.
+- 크리스마스 5쪽은 12-26 뒤 worksheets.js의 OFF_SEASON에 'christmas' 한 단어를 더하면 된다(날짜 조건 없음).
+- 사이트맵: 204 → 182(접은 17쪽 빠짐, 추수감사절 5쪽 noindex). 크리스마스까지 하면 177.
+- 301 표는 빌드가 FOLDED에서 src/generated-redirects.js로 만든다. 목적지 주소에 메뉴 설정이 붙는다(예: /telling-time/half-hour/ → /telling-time/hour/?step=30).
+- 이번에 같이 넣은 것:
+  - Digits 메뉴(4-digit 덧셈, 영국 3자리 세로셈 2쪽)
+  - facts 4쪽 50·100문항(In a row일 때 한 장)
+  - 엔진 모듈 ?v=
+  - IndexNow에 없어진 주소 알림
+- 측정 때 따로 볼 목적지(12-16 현재 미색인): /multiplication/facts-0-10/, /division/long-division-4-digit-by-1-digit/, /telling-time/5-minutes/.
