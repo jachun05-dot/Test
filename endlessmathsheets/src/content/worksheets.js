@@ -83,7 +83,7 @@ ws({
   grades: [1, 2], std: ['2.OA.B.2'],
   gen: 'add', params: { a: [0, 9], b: [0, 9] }, format: 'horizontal', count: 30, ...WITH_DRILL,
   intro: 'These sheets cover all 100 basic addition facts, from 0 + 0 to 9 + 9. They are the facts students need to recall instantly before they meet regrouping in two-digit addition.',
-  onSheet: 'Both numbers are single digits (0 to 9), so sums range from 0 to 18. For a timed fluency check, choose 100 problems: they fit on one page in four columns.',
+  onSheet: 'Both numbers are single digits (0 to 9), so sums range from 0 to 18. For a timed fluency check, choose 100 problems laid out in a row: they fit on one page in four columns.',
   tips: [
     'Sort the facts into strategy groups: +0, +1, +2, doubles, near doubles and make ten. Only a handful of "hard" facts are left.',
     'Use the stacked format to preview how columns work in two-digit addition.',
@@ -248,7 +248,7 @@ ws({
   grades: [1, 2], std: ['1.OA.C.6', '2.OA.B.2'],
   gen: 'sub', params: { a: [0, 20], b: [0, 20] }, format: 'horizontal', count: 30, ...WITH_DRILL,
   intro: 'Subtracting within 20 is where strategies like "subtract to ten" pay off. For 15 − 7, take 5 to reach 10, then 2 more to reach 8.',
-  onSheet: 'Starting numbers up to 20. Many problems cross ten, such as 13 − 6. For a timed fluency check, choose 100 problems: they fit on one page in four columns.',
+  onSheet: 'Starting numbers up to 20. Many problems cross ten, such as 13 − 6. For a timed fluency check, choose 100 problems laid out in a row: they fit on one page in four columns.',
   tips: [
     'Model "subtract to ten" with a ten-frame drawing.',
     'Fact families (8 + 5, 5 + 8, 13 − 5, 13 − 8) let students see four facts at once.',
@@ -553,7 +553,7 @@ ws({
   grades: [3], std: ['3.OA.C.7'],
   gen: 'mul', params: { tables: range(0, 10), from: 0, upTo: 10 }, controls: ['tables'], format: 'horizontal', count: 30, ...WITH_DRILL,
   intro: 'Mixed multiplication facts from 0 × 0 to 10 × 10, the facts third graders are expected to know from memory by the end of the year. Choose exactly which times tables to include.',
-  onSheet: 'Facts from the tables you select, each multiplied by 0 to 10. All tables from 0 to 10 are on by default. For a 100-problem timed test (a "mad minute" sheet), choose 100 problems: they fit on one page in four columns.',
+  onSheet: 'Facts from the tables you select, each multiplied by 0 to 10. All tables from 0 to 10 are on by default. For a 100-problem timed test (a "mad minute" sheet), choose 100 problems laid out in a row: they fit on one page in four columns.',
   tips: [
     'Turn off tables a student has mastered so each sheet focuses on the facts still being learned.',
     'Facts with 0 and 1 make quick confidence builders at the start of a sheet.',
@@ -813,7 +813,7 @@ ws({
   grades: [3], std: ['3.OA.C.7'],
   gen: 'div', params: { divisors: range(1, 10), qFrom: 0, upTo: 10 }, controls: ['divisors'], format: 'horizontal', count: 30, ...WITH_DRILL,
   intro: 'Mixed division facts within 100. Pick the numbers to divide by, from 1 to 12, and every sheet matches what your class is working on.',
-  onSheet: 'Facts for the divisors you select, with answers from 0 to 10. Every problem divides evenly. For a timed fluency check, choose 100 problems: they fit on one page in four columns.',
+  onSheet: 'Facts for the divisors you select, with answers from 0 to 10. Every problem divides evenly. For a timed fluency check, choose 100 problems laid out in a row: they fit on one page in four columns.',
   tips: [
     'Turn off the divisors a student already knows well.',
     'Any number divided by 1 is itself, and 0 divided by any number is 0. Those facts are quick wins.',

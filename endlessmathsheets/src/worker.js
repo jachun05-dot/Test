@@ -21,7 +21,8 @@ function foldRedirect(url) {
   if (!to) return null;
   const target = new URL(to, url.origin);
   // The visitor's settings win over the folded page's default (an old ?n=50 stays 50).
-  for (const [k, v] of url.searchParams) target.searchParams.set(k, v);
+  // A repeated key keeps its first value, the one the page itself reads (get()).
+  for (const k of new Set(url.searchParams.keys())) target.searchParams.set(k, url.searchParams.get(k));
   return new Response(null, { status: 301, headers: { location: target.pathname + target.search } });
 }
 

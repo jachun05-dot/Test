@@ -67,6 +67,9 @@ test('the Worker sends a folded URL to its target with 301, keeping the visitor\
   // An old shared link keeps its sheet code; the visitor's own count wins over the default.
   let res = await get('/multiplication/100-facts-timed-test/?s=ABC123&n=50');
   assert.equal(res.headers.get('location'), '/multiplication/facts-0-10/?n=50&s=ABC123');
+  // A repeated key keeps its first value, as the page reads it.
+  res = await get('/addition/5-digit/?n=10&n=25');
+  assert.equal(res.headers.get('location'), '/addition/4-digit/?digits=5&n=10');
   res = await get('/fractions/mixed-numbers-to-improper-fractions-grade-5/?s=XYZ');
   assert.equal(res.headers.get('location'), '/fractions/mixed-numbers-to-improper-fractions/?s=XYZ');
   assert.equal((await get('/addition/5-digit/', 'HEAD')).status, 301);
