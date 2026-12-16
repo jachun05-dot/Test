@@ -3,6 +3,7 @@
 // problems come from the same generators and the same answer checks as the site.
 // Days run from review (skills tagged for an earlier grade) to this grade's skills,
 // easier to harder. The PDFs are made by scripts/packs.js and live in src/static/packs/.
+import { FOLDED, foldTarget } from './worksheets.js';
 
 export const PACKS = [
   {
@@ -116,9 +117,11 @@ export const PACKS = [
 
 // The worksheets, seeds and labels of one grade's pack, worked out the same way by the
 // PDF script, the pack page and the tests.
+// A day whose page was later folded into another page keeps its own definition (so the
+// PDF stays the same) and links to the page and setting that now make that sheet.
 export function packDays(pack, g, worksheets) {
   return g.days.map((d, i) => {
-    const ws = worksheets.find((w) => w.slug === d.slug && !w.draft);
+    const ws = worksheets.find((w) => w.slug === d.slug && !w.draft) || FOLDED.find((w) => w.slug === d.slug);
     if (!ws) throw new Error(`${pack.slug} grade ${g.grade}: no worksheet ${d.slug}`);
     if (!ws.counts.includes(d.count)) throw new Error(`${pack.slug} grade ${g.grade}: ${d.slug} has no count ${d.count}`);
     const low = Math.min(...ws.grades.map((x) => (x === 'K' ? 0 : x)));
@@ -127,6 +130,7 @@ export function packDays(pack, g, worksheets) {
     return {
       day: i + 1,
       ws,
+      href: ws.foldedInto ? foldTarget(ws) : `/${ws.slug}/`,
       count: d.count,
       name: d.name || ws.sheet,
       review: low < g.grade,

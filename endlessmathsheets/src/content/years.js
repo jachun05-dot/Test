@@ -12,7 +12,7 @@ export const YEARS = [
     curriculum: [
       ['Number and place value', 'count to and across 100, forwards and backwards, beginning with 0 or 1, or from any given number', []],
       ['Addition and subtraction', 'represent and use number bonds and related subtraction facts within 20', ['maths/number-bonds-to-10', 'maths/number-bonds-to-20']],
-      ['Measurement', 'tell the time to the hour and half past the hour and draw the hands on a clock face to show these times', ['maths/telling-the-time-oclock-and-half-past']],
+      ['Measurement', 'tell the time to the hour and half past the hour and draw the hands on a clock face to show these times', ['maths/telling-the-time-5-minutes']],
     ],
   },
   {
@@ -21,7 +21,7 @@ export const YEARS = [
     curriculum: [
       ['Addition and subtraction', 'recall and use addition and subtraction facts to 20 fluently, and derive and use related facts up to 100', ['maths/number-bonds-to-20', 'maths/number-bonds-to-100'], false, 'Practise facts to 20 and bonds to 100'],
       ['Multiplication and division', 'recall and use multiplication and division facts for the 2, 5 and 10 multiplication tables, including recognising odd and even numbers', ['maths/times-tables'], false, 'Practise the multiplication facts (tick the 2, 5 and 10 times tables)'],
-      ['Measurement', 'tell and write the time to five minutes, including quarter past/to the hour and draw the hands on a clock face to show these times', ['maths/telling-the-time-quarter-past-and-quarter-to', 'maths/telling-the-time-5-minutes']],
+      ['Measurement', 'tell and write the time to five minutes, including quarter past/to the hour and draw the hands on a clock face to show these times', ['maths/telling-the-time-5-minutes']],
     ],
   },
   {
@@ -30,14 +30,14 @@ export const YEARS = [
     curriculum: [
       ['Addition and subtraction', 'add and subtract numbers with up to 3 digits, using formal written methods of columnar addition and subtraction', ['maths/column-addition-3-digit', 'maths/column-subtraction-3-digit']],
       ['Multiplication and division', 'recall and use multiplication and division facts for the 3, 4 and 8 multiplication tables', ['maths/times-tables'], false, 'Practise the multiplication facts (tick the 3, 4 and 8 times tables)'],
-      ['Measurement', 'estimate and read time with increasing accuracy to the nearest minute', ['maths/telling-the-time-to-the-minute'], true],
+      ['Measurement', 'estimate and read time with increasing accuracy to the nearest minute', ['maths/telling-the-time-5-minutes'], true],
     ],
   },
   {
     key: 4, slug: 'year-4-maths-worksheets', name: 'Year 4', title: 'Year 4 Maths Worksheets',
     intro: 'By the end of Year 4, children should know all multiplication tables up to 12 × 12, and pupils in England take the multiplication tables check in June. They use column methods with four-digit numbers and short multiplication.',
     curriculum: [
-      ['Addition and subtraction', 'add and subtract numbers with up to 4 digits using the formal written methods of columnar addition and subtraction where appropriate', ['maths/column-addition-4-digit', 'maths/column-subtraction-4-digit']],
+      ['Addition and subtraction', 'add and subtract numbers with up to 4 digits using the formal written methods of columnar addition and subtraction where appropriate', ['maths/column-addition-3-digit', 'maths/column-subtraction-3-digit']],
       ['Multiplication and division', 'recall multiplication and division facts for multiplication tables up to 12 × 12', ['maths/times-tables', 'maths/multiplication-tables-check'], false, 'Practise the multiplication facts'],
       ['Multiplication and division', 'multiply two-digit and three-digit numbers by a one-digit number using formal written layout', ['maths/short-multiplication']],
     ],

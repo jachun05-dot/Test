@@ -5,7 +5,7 @@ import { readFile, mkdir, stat } from 'node:fs/promises';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import site from '../site.config.js';
-import { WORKSHEETS } from '../src/content/worksheets.js';
+import { WORKSHEETS, FOLDED } from '../src/content/worksheets.js';
 import { worksheetConfig, levelText } from '../src/site/pages.js';
 import { makeWorksheet } from '../src/engine/index.js';
 
@@ -49,7 +49,8 @@ export const BG_PINS = [
 ];
 
 function pinHtml(pin) {
-  const ws = WORKSHEETS.find((w) => w.slug === pin.slug);
+  // A folded page keeps its definition, so its pin image can still be drawn.
+  const ws = [...WORKSHEETS, ...FOLDED].find((w) => w.slug === pin.slug);
   if (!ws) throw new Error(`No worksheet ${pin.slug}`);
   const cfg = worksheetConfig(ws, site);
   const { html } = makeWorksheet(cfg, { seed: 515151, count: ws.count, format: ws.format, params: {}, bg: pin.bg });

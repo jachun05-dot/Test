@@ -123,7 +123,8 @@ const jsonScript = (id, data) =>
 // the artifact host adds its own.
 // errorPage: the 404 page, which gets no canonical URL, is kept out of search,
 // and shows no ads (AdSense does not allow ads on error pages).
-export function page(ctx, { title, description, path, main, jsonld = [], scripts = '', bare = false, bodyClass = '', lang = 'en', paper = 'letter', alternates = null, errorPage = false, ogType = 'website' }) {
+// noindex: a page that stays online but out of search (off-season holiday sheets).
+export function page(ctx, { title, description, path, main, jsonld = [], scripts = '', bare = false, bodyClass = '', lang = 'en', paper = 'letter', alternates = null, errorPage = false, noindex = false, ogType = 'website' }) {
   const L = ctx.link;
   const canonical = ctx.site.url + path;
   const ads = ctx.site.adsense.client && !errorPage
@@ -133,7 +134,7 @@ export function page(ctx, { title, description, path, main, jsonld = [], scripts
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-${errorPage ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${canonical}">`}
+${errorPage ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${canonical}">`}${noindex ? '\n<meta name="robots" content="noindex, follow">' : ''}
 ${alternates ? alternates.map(([hl, href]) => `<link rel="alternate" hreflang="${hl}" href="${ctx.site.url}${href}">`).join('\n') : ''}
 <meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="Endless Math Sheets">
@@ -181,6 +182,7 @@ export function worksheetConfig(ws, site) {
     format: ws.format,
     formats: ws.formats,
     layout: ws.layout,
+    drill: ws.drill,
     count: ws.count,
     counts: ws.counts,
     sheet: ws.sheet,
@@ -337,7 +339,8 @@ function optionsForm(ws, cfg, preview) {
 
 // The engine modules app.js imports, fetched at once instead of one import level at a time.
 const ENGINE_MODULES = ['index', 'rng', 'generators', 'render', 'numbers', 'tokens', 'themes', 'backgrounds'];
-const modulePreloads = (ctx) => ENGINE_MODULES.map((m) => `<link rel="modulepreload" href="${ctx.link(`/assets/js/engine/${m}.js`)}">`).join('') + '\n';
+// Same URLs (with ?v=) as the imports, which scripts/build.js versions in the copied files.
+const modulePreloads = (ctx) => ENGINE_MODULES.map((m) => `<link rel="modulepreload" href="${ctx.link(`/assets/js/engine/${m}.js`)}?v=${ctx.version}">`).join('') + '\n';
 
 // The worksheet maker: buttons, options and the live sheet. One per page.
 // `seedFor` lets a hub or guide show a different starting sheet from the worksheet page.
@@ -566,9 +569,11 @@ function tableExtras(ws) {
 export const STEP_TARGETS = new Set([
   'multiplication/3-digit-by-3-digit', 'decimals/decimal-place-value', 'fractions/adding-unlike-denominators',
   'division/long-division-4-digit-by-1-digit', 'subtraction/3-digit-with-regrouping', 'decimals/adding-and-subtracting-decimals',
-  'division/long-division-3-digit-by-1-digit', 'multiplication/100-facts-timed-test', 'fractions/comparing-fractions',
-  'multiplication/2-digit-by-1-digit', 'rounding/nearest-10', 'telling-time/quarter-hour', 'division/dividing-by-3',
+  'division/long-division-3-digit-by-1-digit', 'multiplication/facts-0-10', 'fractions/comparing-fractions',
+  'multiplication/2-digit-by-1-digit', 'rounding/nearest-10', 'telling-time/5-minutes', 'division/dividing-by-3',
 ]);
+// 2026-12-16: the 100-fact test and quarter hour pages were folded into facts 0-10 and
+// 5 minutes, which take over their place here.
 
 // Small categories already link every sibling, so these targets get a link from the sheet
 // one step earlier in another category instead (the skill the target builds on).
@@ -676,6 +681,7 @@ ${steps}<p class="more"><a href="${L(`/${cat.slug}/`)}">All ${esc(catLower)} wor
     lang: uk ? 'en-GB' : 'en',
     paper,
     alternates: ctx.alternates?.[ws.slug] || null,
+    noindex: !!ws.noindex,
   });
 }
 
@@ -855,7 +861,7 @@ export function homePage(ctx) {
     'multiplication/7-times-table',
     'fractions/adding-unlike-denominators',
     'telling-time/5-minutes',
-    'multiplication/100-facts-timed-test',
+    'multiplication/facts-0-10',
   ];
   const popular = popularSlugs.map((s) => ctx.worksheets.find((w) => w.slug === s)).filter(Boolean);
   const main = `<main id="main">
@@ -937,11 +943,7 @@ const longDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', {
 // first guide). null means no guide fits, so the page shows no guide link.
 const GUIDE_FOR = {
   'addition/2-digit-plus-1-digit': 'addition-with-regrouping',
-  'addition/5-digit': 'addition-with-regrouping',
   'multiplication/4-digit-by-1-digit': 'multi-digit-multiplication',
-  'division/divide-multi-digit-by-1-digit': 'long-division-steps',
-  'fractions/mixed-numbers-to-improper-fractions-grade-4': 'mixed-numbers-and-improper-fractions',
-  'fractions/mixed-numbers-to-improper-fractions-grade-5': 'mixed-numbers-and-improper-fractions',
   'mixed-operations/addition-and-subtraction-within-10': 'addition-facts-strategies',
   'mixed-operations/addition-and-subtraction-within-20': 'subtraction-facts-strategies',
   'mixed-operations/2-digit-addition-and-subtraction': 'subtraction-with-regrouping',
@@ -957,14 +959,11 @@ const GUIDE_FOR = {
   'christmas-math-worksheets/2-digit-addition-and-subtraction': 'addition-with-regrouping',
   'christmas-math-worksheets/multiplication': 'multiplication-facts-strategies',
   'christmas-math-worksheets/division': 'division-facts',
-  'maths/column-addition-2-digit': 'column-addition-and-subtraction',
+  'maths/column-addition-3-digit': 'column-addition-and-subtraction',
   'maths/times-tables': 'multiplication-facts-strategies',
   'maths/short-multiplication': null,
   'maths/long-multiplication': null,
-  'maths/telling-the-time-oclock-and-half-past': 'telling-time',
-  'maths/telling-the-time-quarter-past-and-quarter-to': 'telling-time',
   'maths/telling-the-time-5-minutes': 'telling-time',
-  'maths/telling-the-time-to-the-minute': 'telling-time',
 };
 
 function guideFor(ctx, ws) {
@@ -1120,7 +1119,7 @@ export function packPage(ctx, pack, packDays) {
     return `<li class="pack" id="grade-${g.grade}"><img src="${L(`/packs/${file}.jpg`)}" width="300" height="399" loading="lazy" alt="Cover of the ${esc(ordinal(g.grade))} grade pack, listing its ${days.length} days">
 <div class="pack-body"><h2>${esc(ordinal(g.grade))} grade</h2><p class="pack-meta">${pages(days)} pages · PDF, US Letter · Days 1–${review} are review</p><p>${esc(g.note)}</p>
 <p class="pack-get"><a class="btn btn-primary" href="${L(`/packs/${file}.pdf`)}" download>Download the ${esc(ordinal(g.grade))} grade PDF</a></p>
-<h3 class="pack-days-h">The ${days.length} days</h3><ol class="pack-days">${days.map((d) => `<li><a href="${L(`/${d.ws.slug}/`)}">${esc(d.name)}</a></li>`).join('')}</ol></div></li>`;
+<h3 class="pack-days-h">The ${days.length} days</h3><ol class="pack-days">${days.map((d) => `<li><a href="${esc(L(d.href))}">${esc(d.name)}</a></li>`).join('')}</ol></div></li>`;
   }).join('');
   const main = `<main id="main" class="wrap hub">
 ${crumbs(ctx, crumbItems)}

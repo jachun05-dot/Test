@@ -19,6 +19,8 @@ export const CONTROLS = {
   famMax: { id: 'max', label: 'Numbers', type: 'select', options: [[20, 'Within 20'], [10, 'Within 10']] },
   famMul: { id: 'max', label: 'Factors', type: 'select', options: [[10, 'Up to 10'], [12, 'Up to 12']] },
   pctKind: { id: 'kind', label: 'Questions', type: 'select', options: [['part', 'Find the part'], ['mix', 'Part, percent and whole']] },
+  addDigits: { id: 'digits', label: 'Digits', type: 'select', options: [[4, '4-digit numbers'], [5, '5-digit numbers']] },
+  colDigits: { id: 'digits', label: 'Digits', type: 'select', options: [[2, '2-digit numbers'], [3, '3-digit numbers'], [4, '4-digit numbers']] },
 };
 
 export const FORMAT_LABELS = { vertical: 'Stacked', horizontal: 'In a row', longdiv: 'Long division', clock: 'Clock' };
@@ -29,6 +31,8 @@ const ws = (o) => W.push({ formats: undefined, layout: undefined, controls: [], 
 const FACT_COUNTS = [10, 20, 30, 40];
 const V_COUNTS = [10, 15, 20, 25, 30];
 const DRILL = { count: 100, counts: [50, 100], layout: { horizontal: { cols: 4, rows: 25 } } };
+// Fact pages that also print the 50- and 100-problem drill (the timed test pages folded into them).
+const WITH_DRILL = { counts: [...FACT_COUNTS, 50, 100], drill: { from: 50, ...DRILL.layout } };
 const CLOCK = { format: 'clock', count: 12, counts: [6, 9, 12] };
 const TIME_INSTR = { by: 'mode', values: { read: 'Write the time shown on each clock.', draw: 'Draw the hands to show each time.', default: 'Write the time shown on each clock.' } };
 
@@ -77,9 +81,9 @@ ws({
   slug: 'addition/single-digit', cat: 'addition', group: 'Facts', card: 'Single-digit facts',
   title: 'Single-Digit Addition Worksheets', sheet: 'Single-Digit Addition', instr: 'Add.',
   grades: [1, 2], std: ['2.OA.B.2'],
-  gen: 'add', params: { a: [0, 9], b: [0, 9] }, format: 'horizontal', count: 30, counts: FACT_COUNTS,
+  gen: 'add', params: { a: [0, 9], b: [0, 9] }, format: 'horizontal', count: 30, ...WITH_DRILL,
   intro: 'These sheets cover all 100 basic addition facts, from 0 + 0 to 9 + 9. They are the facts students need to recall instantly before they meet regrouping in two-digit addition.',
-  onSheet: 'Both numbers are single digits (0 to 9), so sums range from 0 to 18.',
+  onSheet: 'Both numbers are single digits (0 to 9), so sums range from 0 to 18. For a timed fluency check, choose 100 problems: they fit on one page in four columns.',
   tips: [
     'Sort the facts into strategy groups: +0, +1, +2, doubles, near doubles and make ten. Only a handful of "hard" facts are left.',
     'Use the stacked format to preview how columns work in two-digit addition.',
@@ -166,9 +170,9 @@ ws({
   slug: 'addition/4-digit', cat: 'addition', group: 'Multi-digit', card: '4-digit',
   title: '4-Digit Addition Worksheets', sheet: '4-Digit Addition', instr: 'Add.',
   grades: [4], std: ['4.NBT.B.4'],
-  gen: 'add', params: { a: [1000, 9999], b: [1000, 9999] }, format: 'vertical', count: 20, counts: [10, 15, 20, 25],
+  gen: 'add', params: { a: [1000, 9999], b: [1000, 9999], digits: 4 }, controls: ['addDigits'], format: 'vertical', count: 20, counts: [10, 15, 20, 25],
   intro: 'Four-digit addition uses the standard algorithm, the same steps students learned with smaller numbers, carried through the thousands place.',
-  onSheet: 'Two four-digit numbers. Regrouping can happen in any column, so some sums have five digits.',
+  onSheet: 'Two four-digit numbers. Regrouping can happen in any column, so some sums have five digits. Choose 5-digit numbers from the Digits menu for larger sums across five columns.',
   tips: [
     'Neat columns matter more as numbers grow. If alignment slips, try grid paper with one digit per square.',
     'Check answers with subtraction: the sum minus one number should give the other.',
@@ -242,9 +246,9 @@ ws({
   slug: 'subtraction/within-20', cat: 'subtraction', group: 'Facts', card: 'Within 20',
   title: 'Subtraction Within 20 Worksheets', sheet: 'Subtraction Within 20', instr: 'Subtract.',
   grades: [1, 2], std: ['1.OA.C.6', '2.OA.B.2'],
-  gen: 'sub', params: { a: [0, 20], b: [0, 20] }, format: 'horizontal', count: 30, counts: FACT_COUNTS,
+  gen: 'sub', params: { a: [0, 20], b: [0, 20] }, format: 'horizontal', count: 30, ...WITH_DRILL,
   intro: 'Subtracting within 20 is where strategies like "subtract to ten" pay off. For 15 − 7, take 5 to reach 10, then 2 more to reach 8.',
-  onSheet: 'Starting numbers up to 20. Many problems cross ten, such as 13 − 6.',
+  onSheet: 'Starting numbers up to 20. Many problems cross ten, such as 13 − 6. For a timed fluency check, choose 100 problems: they fit on one page in four columns.',
   tips: [
     'Model "subtract to ten" with a ten-frame drawing.',
     'Fact families (8 + 5, 5 + 8, 13 − 5, 13 − 8) let students see four facts at once.',
@@ -547,9 +551,9 @@ ws({
   slug: 'multiplication/facts-0-10', cat: 'multiplication', group: 'Facts', card: 'Mixed facts 0–10',
   title: 'Multiplication Facts Worksheets (0–10)', sheet: 'Multiplication Facts', instr: 'Multiply.',
   grades: [3], std: ['3.OA.C.7'],
-  gen: 'mul', params: { tables: range(0, 10), from: 0, upTo: 10 }, controls: ['tables'], format: 'horizontal', count: 30, counts: FACT_COUNTS,
+  gen: 'mul', params: { tables: range(0, 10), from: 0, upTo: 10 }, controls: ['tables'], format: 'horizontal', count: 30, ...WITH_DRILL,
   intro: 'Mixed multiplication facts from 0 × 0 to 10 × 10, the facts third graders are expected to know from memory by the end of the year. Choose exactly which times tables to include.',
-  onSheet: 'Facts from the tables you select, each multiplied by 0 to 10. All tables from 0 to 10 are on by default.',
+  onSheet: 'Facts from the tables you select, each multiplied by 0 to 10. All tables from 0 to 10 are on by default. For a 100-problem timed test (a "mad minute" sheet), choose 100 problems: they fit on one page in four columns.',
   tips: [
     'Turn off tables a student has mastered so each sheet focuses on the facts still being learned.',
     'Facts with 0 and 1 make quick confidence builders at the start of a sheet.',
@@ -807,9 +811,9 @@ ws({
   slug: 'division/facts', cat: 'division', group: 'Facts', card: 'Mixed division facts',
   title: 'Division Facts Worksheets', sheet: 'Division Facts', instr: 'Divide.',
   grades: [3], std: ['3.OA.C.7'],
-  gen: 'div', params: { divisors: range(1, 10), qFrom: 0, upTo: 10 }, controls: ['divisors'], format: 'horizontal', count: 30, counts: FACT_COUNTS,
+  gen: 'div', params: { divisors: range(1, 10), qFrom: 0, upTo: 10 }, controls: ['divisors'], format: 'horizontal', count: 30, ...WITH_DRILL,
   intro: 'Mixed division facts within 100. Pick the numbers to divide by, from 1 to 12, and every sheet matches what your class is working on.',
-  onSheet: 'Facts for the divisors you select, with answers from 0 to 10. Every problem divides evenly.',
+  onSheet: 'Facts for the divisors you select, with answers from 0 to 10. Every problem divides evenly. For a timed fluency check, choose 100 problems: they fit on one page in four columns.',
   tips: [
     'Turn off the divisors a student already knows well.',
     'Any number divided by 1 is itself, and 0 divided by any number is 0. Those facts are quick wins.',
@@ -884,7 +888,7 @@ ws({
   gen: 'div', params: { digits: 4, divisor: [2, 9], rem: 'any' }, ...LD, count: 9, counts: [6, 9],
   layout: { longdiv: { cols: 3, rows: 3 } },
   intro: 'Four-digit numbers with one-digit divisors, the largest case in the fourth-grade standards. Some problems divide evenly and some leave a remainder.',
-  onSheet: 'Four-digit numbers divided by 2 to 9, with and without remainders.',
+  onSheet: 'Four-digit numbers divided by 2 to 9, with and without remainders. Four digits is the upper limit of the 4th grade standard (4.NBT.B.6), so this sheet covers the whole standard once the 2- and 3-digit sheets are secure.',
   tips: [
     'Zeros in the answer are a common stumbling block. If the divisor does not fit, write 0 above that digit and bring down the next one.',
     'Estimate first: 4,236 ÷ 7 is about 4,200 ÷ 7 = 600.',
@@ -1330,7 +1334,7 @@ ws({
   grades: [1], std: ['1.MD.B.3'],
   gen: 'clock', params: { step: 60, mode: 'read' }, controls: TIME_CONTROLS, ...CLOCK,
   intro: 'Telling time to the hour is the starting point: the minute hand points straight up at 12 and the hour hand points to the hour.',
-  onSheet: 'Analog clocks showing times on the hour, from 1:00 to 12:00.',
+  onSheet: 'Analog clocks showing times on the hour, from 1:00 to 12:00. Choose Half hour from the Time to the menu for o\'clock and half past times such as 3:00 and 3:30.',
   tips: [
     'Teach the hour hand first. A clock with only an hour hand still shows roughly what time it is.',
     'Have children say "o\'clock" with each answer.',
@@ -1366,7 +1370,7 @@ ws({
   grades: [2], std: ['2.MD.C.7'],
   gen: 'clock', params: { step: 5, mode: 'read' }, controls: TIME_CONTROLS, ...CLOCK,
   intro: 'Reading time to the nearest five minutes means counting by 5s around the clock face. It is the second-grade standard for telling time.',
-  onSheet: 'Times in five-minute steps, such as 7:25 and 11:50.',
+  onSheet: 'Times in five-minute steps, such as 7:25 and 11:50. Choose Quarter hour from the Time to the menu for quarter past, half past and quarter to before moving on to five-minute steps.',
   tips: [
     'Skip count by 5s from the 12 to the minute hand.',
     'Write the minute values (5, 10, 15 and so on) around the outside of a practice clock.',
@@ -1513,10 +1517,15 @@ const HOLIDAY = {
   },
 };
 
+// Holidays whose sheets stay online but leave the search index (noindex, out of the
+// sitemap) once the season is over. Each sheet is the same as a regular fact page apart
+// from its pictures, so out of season it is a duplicate. Christmas joins after 12-26.
+const OFF_SEASON = new Set(['thanksgiving']);
+
 for (const [theme, h] of Object.entries(HOLIDAY)) {
   const cat = `${theme}-math-worksheets`;
   const group = `${h.name} worksheets`;
-  const base = { cat, group, theme };
+  const base = { cat, group, theme, noindex: OFF_SEASON.has(theme) };
   ws({
     ...base, slug: `${cat}/addition`, card: 'Addition within 20',
     title: `${h.name} Addition Worksheets`, sheet: `${h.name} Addition`, instr: 'Add. Then color the pictures!',
@@ -1627,9 +1636,9 @@ ws({
   ...UK, slug: 'maths/column-addition-3-digit', group: 'Column addition and subtraction', card: 'Column addition, 3-digit', alt: 'addition/3-digit-with-regrouping',
   title: 'Column Addition Worksheets: 3-Digit Numbers', sheet: 'Column Addition', instr: 'Use column addition. Exchange when you need to.',
   years: [3], nc: COL_ADD,
-  gen: 'add', params: { a: [100, 999], b: [100, 999] }, format: 'vertical', count: 25, counts: V_COUNTS,
+  gen: 'add', params: { a: [100, 999], b: [100, 999], digits: 3 }, controls: ['colDigits'], format: 'vertical', count: 25, counts: V_COUNTS,
   intro: 'Three-digit column addition is the main Year 3 written method for addition. Children add ones, tens and hundreds in turn and exchange whenever a column makes 10 or more.',
-  onSheet: 'Two three-digit numbers in columns, with exchanges in some, all or none of the columns.',
+  onSheet: 'Two three-digit numbers in columns, with exchanges in some, all or none of the columns. Choose 2-digit numbers from the Digits menu to start Year 3, or 4-digit numbers for Year 4.',
   tips: [
     'Check each answer with the inverse: subtract one number from the total.',
     'Place value counters on a hundreds, tens and ones chart show exactly what an exchange is.',
@@ -1663,9 +1672,9 @@ ws({
   ...UK, slug: 'maths/column-subtraction-3-digit', group: 'Column addition and subtraction', card: 'Column subtraction, 3-digit', alt: 'subtraction/3-digit-with-regrouping',
   title: 'Column Subtraction Worksheets: 3-Digit Numbers', sheet: 'Column Subtraction', instr: 'Use column subtraction. Exchange when you need to.',
   years: [3], nc: COL_ADD,
-  gen: 'sub', params: { a: [100, 999], b: [100, 999], diff: [1, 999] }, format: 'vertical', count: 25, counts: V_COUNTS,
+  gen: 'sub', params: { a: [100, 999], b: [100, 999], diff: [1, 999], digits: 3 }, controls: ['colDigits'], format: 'vertical', count: 25, counts: V_COUNTS,
   intro: 'Three-digit column subtraction is a core Year 3 skill. Some problems need an exchange from the tens, some from the hundreds, and some from both.',
-  onSheet: 'Three-digit numbers in columns with any number of exchanges.',
+  onSheet: 'Three-digit numbers in columns with any number of exchanges. Choose 2-digit numbers from the Digits menu to start Year 3, or 4-digit numbers for Year 4.',
   tips: [
     'Numbers with a zero in the tens, like 503, need an exchange from the hundreds first. Model these carefully.',
     'Check by adding the answer to the number that was taken away.',
@@ -1792,7 +1801,7 @@ ws({
   years: [2], nc: 'Year 2: tell and write the time to five minutes, including quarter past/to the hour, and draw the hands on a clock face to show these times.',
   gen: 'clock', params: { step: 5, mode: 'read' },
   intro: 'Telling the time to five minutes is a Year 2 objective: children count in fives around the clock and say times such as twenty-five past three or ten to six.',
-  onSheet: 'Clock faces showing times in five-minute steps.',
+  onSheet: 'Clock faces showing times in five-minute steps. The Time to the menu also gives o\'clock and half past for Year 1 (Half hour), quarter past and quarter to (Quarter hour), and any time to the minute for Year 3 (Minute).',
   tips: [
     'Count in fives from 12 to the minute hand, then decide whether it is past or to the hour.',
     'Write the minutes around the outside of a practice clock: 5, 10, 15 and so on.',
@@ -1987,4 +1996,33 @@ const CLOCK_MORE = {
 };
 for (const w of W) if (CLOCK_MORE[w.slug]) Object.assign(w, CLOCK_MORE[w.slug]);
 
-export const WORKSHEETS = SHOW_DRAFTS ? W : W.filter((w) => !w.draft);
+// Pages folded into another page (2026-12-16, docs/consolidation-draft.md): each was the
+// same generator as the page it now points to, at a setting that page's menus can pick.
+// They are no longer built. The Worker sends their URLs (301) to the page with that
+// setting in the query, so old links and pins open the same sheet. Packs that printed
+// one of them keep its definition (packDays).
+const FOLDS = {
+  'addition/100-facts-timed-test': ['addition/single-digit', 'n=100'],
+  'subtraction/100-facts-timed-test': ['subtraction/within-20', 'n=100'],
+  'multiplication/100-facts-timed-test': ['multiplication/facts-0-10', 'n=100'],
+  'division/100-facts-timed-test': ['division/facts', 'n=100'],
+  'fractions/mixed-numbers-to-improper-fractions-grade-4': ['fractions/mixed-numbers-to-improper-fractions', 'level=4'],
+  'fractions/mixed-numbers-to-improper-fractions-grade-5': ['fractions/mixed-numbers-to-improper-fractions', ''],
+  'division/divide-multi-digit-by-1-digit': ['division/long-division-4-digit-by-1-digit', ''],
+  'telling-time/half-hour': ['telling-time/hour', 'step=30'],
+  'telling-time/quarter-hour': ['telling-time/5-minutes', 'step=15'],
+  'maths/telling-the-time-oclock-and-half-past': ['maths/telling-the-time-5-minutes', 'step=30'],
+  'maths/telling-the-time-quarter-past-and-quarter-to': ['maths/telling-the-time-5-minutes', 'step=15'],
+  'maths/telling-the-time-to-the-minute': ['maths/telling-the-time-5-minutes', 'step=1'],
+  'addition/5-digit': ['addition/4-digit', 'digits=5'],
+  'maths/column-addition-2-digit': ['maths/column-addition-3-digit', 'digits=2'],
+  'maths/column-addition-4-digit': ['maths/column-addition-3-digit', 'digits=4&n=20'],
+  'maths/column-subtraction-2-digit': ['maths/column-subtraction-3-digit', 'digits=2'],
+  'maths/column-subtraction-4-digit': ['maths/column-subtraction-3-digit', 'digits=4&n=20'],
+};
+for (const w of W) if (FOLDS[w.slug]) [w.foldedInto, w.foldQuery] = FOLDS[w.slug];
+
+export const WORKSHEETS = W.filter((w) => !w.foldedInto && (SHOW_DRAFTS || !w.draft));
+export const FOLDED = W.filter((w) => w.foldedInto);
+// Where a folded page's URL now leads: the page and the menu setting that gives its sheet.
+export const foldTarget = (w) => `/${w.foldedInto}/${w.foldQuery ? `?${w.foldQuery}` : ''}`;

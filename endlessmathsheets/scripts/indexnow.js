@@ -24,13 +24,18 @@ const readJson = async (f, fallback) => {
   }
 };
 
-// Pages whose current content hash has not been sent yet.
+// Pages whose current content hash has not been sent yet, and pages sent before that are
+// no longer built (folded into another page, now a redirect), sent once as 'gone'.
 export async function changedUrls({ all = false } = {}) {
   const manifest = await readJson(join(ROOT, 'lastmod.json'), {});
   const sent = all ? {} : await readJson(SENT, {});
-  return Object.entries(manifest)
+  const changed = Object.entries(manifest)
     .filter(([p, v]) => sent[p] !== v.h)
     .map(([p, v]) => ({ path: p, hash: v.h, url: site.url + p }));
+  const gone = Object.keys(sent)
+    .filter((p) => !manifest[p] && sent[p] !== 'gone')
+    .map((p) => ({ path: p, hash: 'gone', url: site.url + p }));
+  return [...changed, ...gone];
 }
 
 export async function submit(pages, { dryRun = false } = {}) {

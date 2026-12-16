@@ -79,7 +79,9 @@ function renderFor(cfg, state, problems, version) {
   const params = { ...cfg.params, ...(state.params || {}) };
   const formats = formatsFor(cfg);
   const format = formats.includes(state.format) ? state.format : cfg.format || formats[0];
-  const layout = (cfg.layout && cfg.layout[format]) || {};
+  // A page that also offers a 50- or 100-problem drill lays those counts out as a drill.
+  const drill = cfg.drill && state.count >= cfg.drill.from && cfg.drill[format];
+  const layout = drill || (cfg.layout && cfg.layout[format]) || {};
   return renderSheets(problems, {
     version,
     format,

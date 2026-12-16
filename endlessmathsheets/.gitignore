@@ -1,2 +1,4 @@
 dist-preview/
 dist-live/
+# local wrangler dev state
+.wrangler/

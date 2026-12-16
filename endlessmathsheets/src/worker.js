@@ -3,9 +3,27 @@
 //    engines see one copy of every page;
 // 2. adds the security headers built by scripts/build.js to every response;
 // 3. accepts CSP violation reports at /csp-report and logs them;
-// 4. serves files listed in generated-overlay.js (only set by scripts/deploy-direct.js).
+// 4. serves files listed in generated-overlay.js (only set by scripts/deploy-direct.js);
+// 5. sends the URLs of folded worksheet pages to the page that now makes the same sheet
+//    (301, generated-redirects.js), keeping the visitor's own query (?s=CODE and so on).
 import HEADERS from './generated-headers.js';
 import OVERLAY from './generated-overlay.js';
+import REDIRECTS from './generated-redirects.js';
+
+// /x, /x/ and /x/index.html all name the page /x/.
+const pageKey = (path) => {
+  const p = path.replace(/\/index\.html$/, '/');
+  return p.endsWith('/') ? p : `${p}/`;
+};
+
+function foldRedirect(url) {
+  const to = Object.hasOwn(REDIRECTS, pageKey(url.pathname)) && REDIRECTS[pageKey(url.pathname)];
+  if (!to) return null;
+  const target = new URL(to, url.origin);
+  // The visitor's settings win over the folded page's default (an old ?n=50 stays 50).
+  for (const [k, v] of url.searchParams) target.searchParams.set(k, v);
+  return new Response(null, { status: 301, headers: { location: target.pathname + target.search } });
+}
 
 const decoded = new Map();
 function overlayResponse(entry) {
@@ -25,8 +43,10 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
     if (url.pathname === '/csp-report') return cspReport(request);
-    const entry = (request.method === 'GET' || request.method === 'HEAD') && OVERLAY[url.pathname];
-    const upstream = entry ? overlayResponse(entry) : await env.ASSETS.fetch(request);
+    const read = request.method === 'GET' || request.method === 'HEAD';
+    const entry = read && OVERLAY[url.pathname];
+    const moved = read && !entry && foldRedirect(url);
+    const upstream = moved || (entry ? overlayResponse(entry) : await env.ASSETS.fetch(request));
     // The assets layer sends /division and /division/index.html to /division/ with a
     // temporary 307. The move is permanent, so tell search engines that (301).
     const response = upstream.status === 307 && upstream.headers.get('location')

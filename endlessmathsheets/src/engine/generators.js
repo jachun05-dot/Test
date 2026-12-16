@@ -73,7 +73,16 @@ const addProblem = (nums) => ({
   key: nums.join('+'),
 });
 
-function genAdd(rng, p, count) {
+// The Digits menu: both numbers get exactly that many digits (and a subtraction answer
+// at most that many). Without it the page's own a, b and diff ranges stand.
+function withDigits(p) {
+  if (typeof p.digits !== 'number') return p;
+  const r = [10 ** (p.digits - 1), 10 ** p.digits - 1];
+  return { ...p, a: r, b: r, ...(p.diff ? { diff: [1, r[1]] } : {}) };
+}
+
+function genAdd(rng, p0, count) {
+  const p = withDigits(p0);
   const k = p.addends || 2;
   const ranges = [p.a, p.b, p.c || p.b].slice(0, k);
   const ok = (nums) => {
@@ -120,8 +129,10 @@ function acrossZeros(rng, p) {
   return null;
 }
 
-function genSub(rng, p, count) {
-  if (p.acrossZeros) return collect(count, () => acrossZeros(rng, p));
+function genSub(rng, p0, count) {
+  // Across zeros uses its own digits list ([3, 4]), so it is checked first.
+  if (p0.acrossZeros) return collect(count, () => acrossZeros(rng, p0));
+  const p = withDigits(p0);
   const ok = (a, b) => {
     if (b > a) return false;
     if (!inRange(a - b, p.diff)) return false;

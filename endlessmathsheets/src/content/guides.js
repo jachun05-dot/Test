@@ -145,7 +145,7 @@ const multiplicationFacts = {
   summary: 'The best order to learn the times tables, a strategy for every table from 0 to 12, and a short daily routine that builds real recall.',
   level: 'Grades 2–4',
   cats: ['multiplication'],
-  worksheets: ['multiplication/facts-0-10', 'multiplication/facts-0-12', 'multiplication/2-times-table', 'multiplication/9-times-table', 'multiplication/6-times-table', 'multiplication/7-times-table', 'multiplication/8-times-table', 'multiplication/100-facts-timed-test'],
+  worksheets: ['multiplication/facts-0-10', 'multiplication/facts-0-12', 'multiplication/2-times-table', 'multiplication/9-times-table', 'multiplication/6-times-table', 'multiplication/7-times-table', 'multiplication/8-times-table'],
   body: ({ h2, a }) => `
 ${h2('Fewer facts than it looks')}
 <p>A multiplication chart from 0 to 12 has 169 facts, which looks overwhelming. But every fact has a turnaround: 3 × 8 and 8 × 3 have the same answer. Count each pair once and there are 91 different facts. Take away the facts with 0, 1, 2, 5 and 10, which most children learn quickly, and 36 facts are left. The strategies below turn most of those into facts a child can work out from ones they already know.</p>
@@ -201,7 +201,7 @@ ${h2('A 10-minute daily routine')}
 <p>Short and daily beats long and weekly: five days of ten minutes does far more than one hour on Friday. When a student answers a table's facts correctly without counting on their fingers, add the next table.</p>
 
 ${h2('Timed tests: when they help')}
-<p>Timed tests measure speed, not understanding, so use them after a student can work facts out accurately with a strategy. Then a timed sheet shows which facts have moved to instant recall. Let students race their own previous score, not each other, and record it each week; a rising score is the goal. The ${a('multiplication/100-facts-timed-test', '100-problem timed test')} prints on one page for this.</p>
+<p>Timed tests measure speed, not understanding, so use them after a student can work facts out accurately with a strategy. Then a timed sheet shows which facts have moved to instant recall. Let students race their own previous score, not each other, and record it each week; a rising score is the goal. Choose 100 problems on the ${a('multiplication/facts-0-10', 'multiplication facts sheet')} for a timed test that prints on one page.</p>
 <p>For anxious students, untimed sheets with the same facts work almost as well. Fluency grows with regular practice whether or not a clock is running.</p>
 
 ${h2('Turnarounds and missing factors')}
@@ -616,7 +616,7 @@ const tellingTime = {
   summary: 'A teaching order from o’clock to the nearest minute, how to read the hour hand correctly, quarter past and quarter to, and drawing the hands.',
   level: 'Grades 1–3',
   cats: ['telling-time'],
-  worksheets: ['telling-time/hour', 'telling-time/half-hour', 'telling-time/quarter-hour', 'telling-time/5-minutes', 'telling-time/1-minute', 'telling-time/drawing-clock-hands'],
+  worksheets: ['telling-time/hour', 'telling-time/5-minutes', 'telling-time/1-minute', 'telling-time/drawing-clock-hands'],
   body: ({ h2, clocks, a }) => `
 ${h2('A teaching order')}
 <ol>
@@ -642,7 +642,7 @@ ${h2('Reading the minutes')}
 
 ${h2('Quarter past, half past and quarter to')}
 <p>These phrases come from dividing the clock into four quarters of 15 minutes. Quarter past 9 is 9:15. Half past 7 is 7:30. Quarter to 3 is 2:45, because there is a quarter of an hour to go until 3.</p>
-<p>"Quarter to" is the hardest phrase, because the hour you say (3) is not the hour you write (2). Have students say both: "quarter to three, two forty-five". Our ${a('telling-time/quarter-hour', 'quarter hour worksheets')} mix quarter past, half past and quarter to on the same sheet.</p>
+<p>"Quarter to" is the hardest phrase, because the hour you say (3) is not the hour you write (2). Have students say both: "quarter to three, two forty-five". Choose Quarter hour on our ${a('telling-time/5-minutes', 'telling time worksheets')} to mix quarter past, half past and quarter to on the same sheet.</p>
 
 ${h2('Drawing the hands')}
 <p>Drawing hands on a blank clock checks understanding better than reading does, because the student has to place the hour hand between the numbers. Watch for three errors:</p>
@@ -844,7 +844,7 @@ const additionFacts = {
   summary: 'Counting on, doubles, near doubles and making ten, the order to teach them, and short practice routines that build real recall.',
   level: 'Kindergarten–Grade 2',
   cats: ['addition'],
-  worksheets: ['addition/within-5', 'addition/within-10', 'addition/within-20', 'addition/single-digit', 'addition/missing-addend', 'addition/100-facts-timed-test'],
+  worksheets: ['addition/within-5', 'addition/within-10', 'addition/within-20', 'addition/single-digit', 'addition/missing-addend'],
   body: ({ h2, a }) => `
 ${h2('What knowing the facts means')}
 <p>A child knows an addition fact when they can give the answer quickly, without counting on their fingers, and can explain how they could work it out if they forgot. Both parts matter. Children who only memorize get stuck when a fact slips; children who only count stay slow. Strategies come first, then practice turns the strategies into recall.</p>
@@ -881,7 +881,7 @@ ${h2('Practice that works')}
 <li><b>Games.</b> Dice games, card games ("make ten" with a deck of cards) and quick oral quizzes in the car all count.</li>
 <li><b>Timed tests last.</b> Use them only after a child is accurate, and compare each child with their own previous score.</li>
 </ul>
-<p>Our worksheets follow the same progression: ${a('addition/within-5', 'within 5')}, ${a('addition/within-10', 'within 10')}, ${a('addition/within-20', 'within 20')}, then ${a('addition/100-facts-timed-test', 'the 100-problem timed test')} for fluency checks.</p>
+<p>Our worksheets follow the same progression: ${a('addition/within-5', 'within 5')}, ${a('addition/within-10', 'within 10')}, ${a('addition/within-20', 'within 20')}, then ${a('addition/single-digit', 'single-digit facts')} with 100 problems on a page for fluency checks.</p>
 `,
 };
 
@@ -893,7 +893,7 @@ const subtractionFacts = {
   summary: 'Thinking addition, counting back and up, subtracting through ten, and how to avoid the counting mistakes that cause most errors.',
   level: 'Kindergarten–Grade 2',
   cats: ['subtraction'],
-  worksheets: ['subtraction/within-5', 'subtraction/within-10', 'subtraction/within-20', 'subtraction/2-digit-minus-1-digit', 'subtraction/100-facts-timed-test'],
+  worksheets: ['subtraction/within-5', 'subtraction/within-10', 'subtraction/within-20', 'subtraction/2-digit-minus-1-digit'],
   body: ({ h2, a }) => `
 ${h2('Why subtraction feels harder')}
 <p>Most children find subtraction facts harder than addition facts, mainly because counting backwards is harder than counting forwards. The good news is that children rarely need to count back at all. If they know their addition facts, every subtraction fact is an addition fact in disguise.</p>
@@ -921,7 +921,7 @@ ${h2('Common mistakes')}
 </ul>
 
 ${h2('Practice')}
-<p>Work through ${a('subtraction/within-5', 'within 5')}, ${a('subtraction/within-10', 'within 10')} and ${a('subtraction/within-20', 'within 20')}, then use ${a('subtraction/2-digit-minus-1-digit', '2-digit minus 1-digit problems')} to extend the strategies to bigger numbers: 43 − 7 is 43 − 3 = 40, then 40 − 4 = 36. The ${a('subtraction/100-facts-timed-test', 'subtraction timed test')} is useful once children are accurate.</p>
+<p>Work through ${a('subtraction/within-5', 'within 5')}, ${a('subtraction/within-10', 'within 10')} and ${a('subtraction/within-20', 'within 20')}, then use ${a('subtraction/2-digit-minus-1-digit', '2-digit minus 1-digit problems')} to extend the strategies to bigger numbers: 43 − 7 is 43 − 3 = 40, then 40 − 4 = 36. Once children are accurate, choose 100 problems on the within 20 sheet for a timed check.</p>
 `,
 };
 
@@ -1162,7 +1162,7 @@ const divisionFacts = {
   summary: 'The two meanings of division, using multiplication facts to divide, the rules for 0 and 1, and a simple start on remainders.',
   level: 'Grades 3–4',
   cats: ['division'],
-  worksheets: ['division/dividing-by-2', 'division/dividing-by-5', 'division/dividing-by-3', 'division/facts', 'division/with-remainders', 'division/100-facts-timed-test'],
+  worksheets: ['division/dividing-by-2', 'division/dividing-by-5', 'division/dividing-by-3', 'division/facts', 'division/with-remainders'],
   body: ({ h2, a }) => `
 ${h2('Two meanings of division')}
 <p>Division answers two different questions, and children need both:</p>
@@ -1208,7 +1208,7 @@ ${h2('Practice tips')}
 <ul>
 <li>Practice division facts alongside the matching times table, not weeks later.</li>
 <li>Use word problems that switch between sharing and grouping.</li>
-<li>Once children are accurate, the ${a('division/100-facts-timed-test', 'division timed test')} shows which facts are automatic.</li>
+<li>Once children are accurate, a 100-problem ${a('division/facts', 'division facts')} sheet shows which facts are automatic.</li>
 </ul>
 `,
 };
@@ -1221,7 +1221,7 @@ const factFluency = {
   summary: 'What fluency really means, when timed tests help and when they hurt, a fair way to run them, and how to track progress.',
   level: 'Grades 1–4',
   cats: ['addition', 'subtraction', 'multiplication', 'division'],
-  worksheets: ['addition/100-facts-timed-test', 'subtraction/100-facts-timed-test', 'multiplication/100-facts-timed-test', 'division/100-facts-timed-test'],
+  worksheets: ['addition/single-digit', 'subtraction/within-20', 'multiplication/facts-0-10', 'division/facts'],
   body: ({ h2, a }) => `
 ${h2('What fluency means')}
 <p>Fact fluency is more than speed. A fluent child answers accurately, quickly and flexibly: they know 7 + 8 = 15 at once, and if they ever forget, they can rebuild it from 7 + 7 = 14. Many teachers treat a fact as automatic when a child answers it in about three seconds without counting.</p>
@@ -1258,7 +1258,7 @@ ${h2('Building fluency between tests')}
 </ul>
 
 ${h2('Timed tests on this site')}
-<p>There are 100-problem timed tests for ${a('addition/100-facts-timed-test', 'addition')}, ${a('subtraction/100-facts-timed-test', 'subtraction')}, ${a('multiplication/100-facts-timed-test', 'multiplication')} and ${a('division/100-facts-timed-test', 'division')}. Each fits on one page, with an answer key on the next, and you can set fewer problems for a shorter warm-up.</p>
+<p>For a 100-problem timed test, choose 100 problems on the ${a('addition/single-digit', 'addition')}, ${a('subtraction/within-20', 'subtraction')}, ${a('multiplication/facts-0-10', 'multiplication')} or ${a('division/facts', 'division')} facts sheet. The test fits on one page, with an answer key on the next, and 50 problems make a shorter warm-up.</p>
 `,
 };
 
@@ -1316,7 +1316,7 @@ const numberBondsUK = {
   summary: 'What number bonds are, the part-whole model and ten frames, how bonds to 10 unlock bonds to 20 and 100, and quick practice ideas.',
   level: 'Reception–Year 2',
   cats: ['maths'],
-  worksheets: ['maths/number-bonds-to-10', 'maths/number-bonds-to-20', 'maths/number-bonds-to-100', 'maths/column-addition-2-digit'],
+  worksheets: ['maths/number-bonds-to-10', 'maths/number-bonds-to-20', 'maths/number-bonds-to-100', 'maths/column-addition-3-digit'],
   body: ({ h2, a }) => `
 ${h2('What number bonds are')}
 <p>A number bond is a pair of numbers that make a given total. The bonds to 10 are 0 and 10, 1 and 9, 2 and 8, 3 and 7, 4 and 6, and 5 and 5 (and the same pairs the other way round). Knowing them instantly is one of the most useful things a child can learn in maths, because so many later calculations rely on making a 10.</p>
@@ -1358,7 +1358,7 @@ const columnMethodsUK = {
   summary: 'Setting out column calculations, exchanging in addition and subtraction, exchanging across zero, and checking with the inverse.',
   level: 'Years 3–4',
   cats: ['maths'],
-  worksheets: ['maths/column-addition-2-digit', 'maths/column-addition-3-digit', 'maths/column-addition-4-digit', 'maths/column-subtraction-2-digit', 'maths/column-subtraction-3-digit', 'maths/column-subtraction-4-digit'],
+  worksheets: ['maths/column-addition-3-digit', 'maths/column-subtraction-3-digit'],
   body: ({ h2, add, sub, a }) => `
 ${h2('The formal written methods')}
 <p>In the National Curriculum, Year 3 pupils add and subtract numbers with up to three digits using formal written methods of columnar addition and subtraction, and Year 4 pupils use them with up to four digits. The methods line up the digits by place value and work from the ones column to the left.</p>
@@ -1402,7 +1402,7 @@ ${h2('Common mistakes')}
 </ul>
 
 ${h2('Practise')}
-<p>Our column worksheets build up in the same order: ${a('maths/column-addition-2-digit', '2-digit')}, ${a('maths/column-addition-3-digit', '3-digit')} and ${a('maths/column-addition-4-digit', '4-digit')} addition, then ${a('maths/column-subtraction-2-digit', '2-digit')}, ${a('maths/column-subtraction-3-digit', '3-digit')} and ${a('maths/column-subtraction-4-digit', '4-digit')} subtraction. They print on A4 with an answer key.</p>
+<p>Our ${a('maths/column-addition-3-digit', 'column addition')} and ${a('maths/column-subtraction-3-digit', 'column subtraction')} worksheets build up in the same order: choose 2-digit, 3-digit or 4-digit numbers from the Digits menu. They print on A4 with an answer key.</p>
 `,
 };
 

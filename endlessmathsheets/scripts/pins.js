@@ -7,7 +7,7 @@ import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import site from '../site.config.js';
-import { WORKSHEETS } from '../src/content/worksheets.js';
+import { WORKSHEETS, FOLDED, foldTarget } from '../src/content/worksheets.js';
 import { PINS } from '../src/content/pins.js';
 import { worksheetConfig, levelText } from '../src/site/pages.js';
 import { makeWorksheet } from '../src/engine/index.js';
@@ -28,9 +28,15 @@ async function loadPlaywright() {
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const fileName = (pin) => `${pin.slug.replace(/\//g, '-')}.jpg`;
+// A pin of a folded page links to the page and setting that now make its sheet.
+const pinLink = (pin) => {
+  const f = FOLDED.find((w) => w.slug === pin.slug);
+  return f ? foldTarget(f) : `/${pin.slug}/`;
+};
 
 function pinHtml(pin) {
-  const ws = WORKSHEETS.find((w) => w.slug === pin.slug);
+  // A folded page keeps its definition, so its pin image can still be drawn.
+  const ws = [...WORKSHEETS, ...FOLDED].find((w) => w.slug === pin.slug);
   if (!ws) throw new Error(`No worksheet ${pin.slug}`);
   const cfg = worksheetConfig(ws, site);
   const { html } = makeWorksheet(cfg, { seed: 424242, count: ws.count, format: ws.format, params: {} });
@@ -122,7 +128,7 @@ async function main() {
       pin.board,
       '',
       pin.description,
-      `${site.url}/${pin.slug}/`,
+      site.url + pinLink(pin),
       date.toISOString().slice(0, 19),
       pin.keywords,
     ]);

@@ -46,8 +46,11 @@ test('site builds and every page is valid', () => {
   }
   assert.deepEqual(broken, [], 'broken internal links');
 
+  // Every page is in the sitemap except the ones kept out of search (noindex).
   const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
-  assert.equal((sitemap.match(/<loc>/g) || []).length, files.length, 'sitemap lists every page');
+  const noindex = files.filter((f) => readFileSync(f, 'utf8').includes('<meta name="robots" content="noindex, follow">'));
+  assert.equal((sitemap.match(/<loc>/g) || []).length, files.length - noindex.length, 'sitemap lists every indexable page');
+  for (const f of noindex) assert.ok(!sitemap.includes(`${f.slice(DIST.length).replace(/\\/g, '/').replace(/index\.html$/, '')}</loc>`), `${f} is noindex but in the sitemap`);
   assert.match(readFileSync(join(DIST, 'robots.txt'), 'utf8'), /Sitemap: https:\/\//);
 });
 
@@ -86,7 +89,9 @@ test('division hub cards carry standards and a line from the sheet settings; bor
 test('clock pages carry their own mistakes and warm-up; minute-hand positions follow the step', async () => {
   const { WORKSHEETS } = await import('../src/content/worksheets.js');
   const clocks = WORKSHEETS.filter((w) => w.gen === 'clock' && !w.draft);
-  assert.equal(clocks.length, 10);
+  // 10 until 2026-12-16, when half hour, quarter hour and three UK clock pages were folded
+  // into menu settings of the hour and 5-minute pages.
+  assert.equal(clocks.length, 5);
   const lines = new Set();
   for (const w of clocks) {
     assert.equal(w.mistakes.length, 3, w.slug);
@@ -159,7 +164,8 @@ test('pack page offers every PDF with no sign-up, and links each day to its work
     }
     for (const g of pack.grades) {
       assert.match(main, new RegExp(`href="/packs/${pack.file(g.grade)}\\.pdf" download`));
-      for (const d of packDays(pack, g, WORKSHEETS)) assert.ok(main.includes(`href="/${d.ws.slug}/"`), `${d.ws.slug} linked`);
+      // A day whose page was folded links to the page and setting that now make its sheet.
+      for (const d of packDays(pack, g, WORKSHEETS)) assert.ok(main.includes(`href="${d.href}"`), `${d.ws.slug} linked as ${d.href}`);
     }
   }
 });
@@ -219,4 +225,30 @@ test('year pages quote the National Curriculum with its source and link the shee
     assert.match(html, /national-curriculum-in-england-mathematics-programmes-of-study[^>]*>Mathematics programmes of study/);
     assert.match(html, /Open Government Licence v3\.0/);
   }
+});
+test('folded pages: no built page links to a folded page; folded pages are not built or in the sitemap', async () => {
+  const { FOLDED } = await import('../src/content/worksheets.js');
+  const folded = FOLDED.map((w) => `/${w.slug}/`);
+  for (const file of htmlFiles(DIST)) {
+    const html = readFileSync(file, 'utf8');
+    for (const p of folded) assert.ok(!html.includes(`href="${p}`), `${file} links ${p}`);
+  }
+  const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
+  for (const w of FOLDED) {
+    assert.ok(!existsSync(join(DIST, w.slug, 'index.html')), `${w.slug} still built`);
+    assert.ok(!sitemap.includes(`/${w.slug}/<`), `${w.slug} in sitemap`);
+  }
+});
+
+test('folded pages: off-season holiday sheets are noindex and out of the sitemap; the others stay', async () => {
+  const { WORKSHEETS } = await import('../src/content/worksheets.js');
+  const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
+  const off = WORKSHEETS.filter((w) => w.noindex);
+  assert.deepEqual(off.map((w) => w.slug).sort(), WORKSHEETS.filter((w) => w.cat === 'thanksgiving-math-worksheets').map((w) => w.slug).sort());
+  for (const w of WORKSHEETS) {
+    const html = readFileSync(join(DIST, w.slug, 'index.html'), 'utf8');
+    assert.equal(html.includes('<meta name="robots" content="noindex, follow">'), !!w.noindex, w.slug);
+    assert.equal(sitemap.includes(`/${w.slug}/<`), !w.noindex, w.slug);
+  }
+  assert.ok(sitemap.includes('/thanksgiving-math-worksheets/<'), 'the holiday hub stays');
 });
